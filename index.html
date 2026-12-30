@@ -43,8 +43,8 @@
   --round:4px; --press:48px; --edge:2px; --hair:1px;
 
   /* Colour, by what it is for: by day, by night. Red is yarn, and nothing else. */
-  --surface:linear-gradient(light-dark(#9ad3df,#1c5066),light-dark(#7cc2d3,#184860));   /* a dive, */
-  --shallow:linear-gradient(light-dark(#74bdcf,#164459),light-dark(#549fb7,#123c50));   /* top to bottom. */
+  --surface:linear-gradient(light-dark(#9ad3df,#16445a),light-dark(#7cc2d3,#143e52));   /* a dive, */
+  --shallow:linear-gradient(light-dark(#74bdcf,#123a4d),light-dark(#549fb7,#103446));   /* top to bottom. */
   --twilight:linear-gradient(#123f54,#0e3346);                                          /* From here the light is gone, */
   --midnight:linear-gradient(#0d2f41,#0a2535);                                          /* by day too. */
   --abyss:linear-gradient(#081e2b,#04111a);                                             /* where the diver stands */
@@ -62,7 +62,7 @@
 /* 2. The ground everything stands on. */
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:light-dark(#9ad3df,#1c5066);color:var(--ink);font:var(--text)}
+body{margin:0;background:light-dark(#9ad3df,#16445a);color:var(--ink);font:var(--text)}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0}
 h1{font:var(--title)}h2{font:var(--heading)}h1,h2,.choice{text-transform:uppercase;letter-spacing:.01em}h3{font:var(--sub);letter-spacing:-.01em}
 ul,ol{padding-left:var(--group)}li+li{margin-top:var(--joined)}
@@ -74,11 +74,14 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 
 /* 3. The grid. */
 .band{position:relative;padding-block:calc(var(--section) + var(--close)) var(--section)}
-.surface{background:var(--surface);padding-bottom:var(--section)}
-.shallow{background:var(--shallow)}
 .sheet{background:var(--sheet)}
+/* The water lies at the very back, then what lives in it (#life), then everything else. */
+.sea{position:relative}
+.sea::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--water)}
+#life{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.surface{--water:var(--surface);padding-bottom:var(--section)}
+.shallow{--water:var(--shallow)}.twilight{--water:var(--twilight)}.midnight{--water:var(--midnight)}.abyss{--water:var(--abyss)}
 .twilight,.midnight,.abyss{color-scheme:dark;color:var(--ink)}
-.twilight{background:var(--twilight)}.midnight{background:var(--midnight)}.abyss{background:var(--abyss)}
 /* the seam: two rows of topstitching */
 .band::before{content:"";position:absolute;inset:var(--close) 0 auto;height:7px;
   --row:repeating-linear-gradient(90deg,var(--thread) 0 9px,transparent 9px 14px);
@@ -157,10 +160,11 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs></svg>
 
+<canvas id="life" aria-hidden="true"></canvas>
 <header class="grid"><div class="full langs" role="group" aria-label="Språk / Language"><button data-lang="sv" lang="sv">Svenska</button><button data-lang="en" lang="en">English</button></div></header>
 
 <main>
-<section class="surface"><div class="grid">
+<section class="sea surface"><div class="grid">
   <div class="half inner">
     <div class="flow"><h1><span lang="sv">Röd fiskarmössa</span><span lang="en">Red fisherman's cap</span></h1><p id="lead"></p></div>
     <button class="choice i3" data-t="0"><span lang="sv">Arbetsmössa<small>kort, djupt uppvik</small></span><span lang="en">Work cap<small>short, deep cuff</small></span></button>
@@ -190,7 +194,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
   <p id="skein" class="full"></p>
 </div></section>
 
-<section class="band shallow"><div class="grid">
+<section class="band sea shallow"><div class="grid">
   <h2 class="full numbered"><span class="tag">1</span><span><span lang="sv">Provlappen avgör storleken</span><span lang="en">The swatch decides the size</span></span></h2>
   <div class="half flow">
     <div lang="sv"><p>Lägg upp 40 maskor med dubbel tråd på 3 mm. Sticka 1 rät, 1 avig i 10 cm. Handtvätta svalt och låt plantorka.</p><p>Lägg lappen platt <b>utan att töja</b>. Räkna de räta raderna på 10 cm och multiplicera med 2, eftersom de aviga gömmer sig emellan.</p></div>
@@ -215,7 +219,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
   </div>
 </div></section>
 
-<section class="band twilight"><div class="grid">
+<section class="band sea twilight"><div class="grid">
   <h2 class="full numbered"><span class="tag">3</span><span><span lang="sv">Markera de 4 linjerna</span><span lang="en">Mark the 4 lines</span></span></h2>
   <div class="half flow">
     <div lang="sv"><p>Sätt en låsbar markör <b>i själva maskan</b>, inte mellan två maskor: maska <b data-o="marks"></b>.</p><p>Alla fyra ska vara <b>räta</b>. Är någon avig, räkna om från varvets början.</p><p>Varvet börjar mellan två linjer, så du slipper minska precis där varven möts.</p></div>
@@ -238,7 +242,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
   <div class="half drawing" id="chart"></div>
 </div></section>
 
-<section class="band midnight"><div class="grid">
+<section class="band sea midnight"><div class="grid">
   <h2 class="full numbered"><span class="tag">5</span><span><span lang="sv">Toppen, varv för varv</span><span lang="en">The crown, round by round</span></span></h2>
   <p class="wide"><span lang="sv"><b>Minska</b> är den raka minskningen från steg 4, vid alla 4 markörerna. <b>Rakt</b> är att sticka runt som maskorna visar sig. Siffran till höger är antalet maskor efter varvet. Byt till strumpstickor när det blir trångt.</span><span lang="en"><b>Decrease</b> is the straight decrease from step 4, at all 4 markers. <b>Plain</b> means knit the knits and purl the purls. The number on the right is how many stitches you have after the round. Change to double-pointed needles when it gets tight.</span></p>
   <h3 id="prog" class="full" aria-live="polite"></h3>
@@ -260,7 +264,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 </dl>
 <div class="grid" style="padding-top:var(--group)"><p class="full tip"><span lang="sv">Maskantalen kontrollräknas varv för varv när du ändrar måtten. Mönstret är däremot inte provstickat, så lita på provlappen och provningen före allt annat.</span><span lang="en">The stitch counts are checked round by round when you change the sizes. But the pattern has not been test knitted, so trust your swatch and trying it on before anything else.</span></p></div></section>
 
-<section class="band abyss"><div class="grid">
+<section class="band sea abyss"><div class="grid">
   <h2 class="full"><span lang="sv">Dykarnas röda mössa</span><span lang="en">The divers' red cap</span></h2>
   <div class="half flow">
     <div lang="sv"><p><b>Först kom hjälmdykarna.</b> Under kopparhjälmen höll en stickad mössa huvudet varmt och håret borta från ögon och ventil. En dykhandbok från 1935 rekommenderar någon form av mössa vid långa stopp.</p><p><b>Varför röd?</b> En vanlig förklaring är säkerhet. Dykaren satt tungt klädd på däck och behövde synas för den som körde kranen. Det finns andra berättelser, bland annat om fångar i Toulon, men ursprunget är inte säkert belagt.</p></div>
@@ -481,5 +485,83 @@ hat.onpointerup=hat.onpointercancel=()=>px=null;
 speak(document.documentElement.lang);
 new ResizeObserver(()=>{draw();all('.drawing svg').forEach(scale)}).observe(document.body);
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+}
+
+/* What lives in the water. The further down, the more of it: beams of light at the surface, then
+   bubbles, a shoal, drifting snow, and at the bottom things that make their own light. */
+{
+const canvas=document.getElementById('life'),g=canvas.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)'),night=matchMedia('(prefers-color-scheme:dark)');
+const WHITE='238,246,244',GLOW='120,232,214',FRAME=1000/30;
+const random=(a,b)=>a+Math.random()*(b-a),clamp=x=>Math.max(0,Math.min(1,x));
+const specks=Array.from({length:110},(_,i)=>({bubble:i<26,x:Math.random(),y:Math.random(),size:random(.6,1),near:random(.25,.9),sway:random(0,6.3)}));
+const lights=Array.from({length:14},()=>({x:random(.03,.97),y:random(.02,.98),size:random(14,44),beat:random(0,6.3)}));
+const shoal=Array.from({length:11},()=>({x:random(-150,150),y:random(-46,46),size:random(7,12)}));
+let width,height,bands=[],last=0;
+
+function measure(){
+  const dots=Math.min(2,devicePixelRatio||1);width=innerWidth;height=innerHeight;
+  canvas.width=width*dots;canvas.height=height*dots;g.setTransform(dots,0,0,dots,0,0);
+  bands=[...document.querySelectorAll('.sea')].map(e=>{const b=e.getBoundingClientRect();return{top:b.top+scrollY,height:b.height}});
+}
+// 0 at the surface, 1 where the last band of sea begins
+function depth(y){
+  for(let i=1;i<bands.length;i++)if(y<bands[i].top)return clamp((i-1+(y-bands[i-1].top)/(bands[i].top-bands[i-1].top))/(bands.length-1));
+  return 1;
+}
+function beams(t){
+  const strength=night.matches?.07:.2;
+  for(let i=0;i<5;i++){
+    const x=width*(.08+i*.21)+Math.sin(t/4+i*1.7)*24,w=40+i%3*34,long=760;
+    const light=g.createLinearGradient(0,-scrollY,0,long-scrollY);light.addColorStop(0,`rgba(${WHITE},${strength})`);light.addColorStop(1,`rgba(${WHITE},0)`);
+    g.fillStyle=light;g.beginPath();g.moveTo(x,-scrollY);g.lineTo(x+w,-scrollY);g.lineTo(x+w*2.4-190,long-scrollY);g.lineTo(x-230,long-scrollY);g.fill();
+  }
+}
+function speck(p,t){
+  const room=height+40,rise=p.bubble?-26*p.near:9*p.near;
+  const y=(((p.y*room+t*rise-scrollY*p.near*.6)%room)+room)%room-20,x=p.x*width+Math.sin(t*.6+p.sway)*(p.bubble?7:12),d=depth(scrollY+y);
+  g.beginPath();
+  if(p.bubble){g.arc(x,y,2+p.size*p.near*6,0,6.3);g.strokeStyle=`rgba(${WHITE},${.4-.18*d})`;g.lineWidth=1.4;g.stroke()}
+  else{g.arc(x,y,p.size*(.7+p.near*1.2),0,6.3);g.fillStyle=`rgba(${WHITE},${.5*p.near*clamp((d-.3)/.6)})`;g.fill()}
+}
+function fish(x,y,size){
+  g.beginPath();g.ellipse(x,y,size,size*.36,0,0,6.3);g.moveTo(x-size*.8,y);g.lineTo(x-size*1.6,y-size*.42);g.lineTo(x-size*1.6,y+size*.42);g.fill();
+}
+function glow(x,y,size,strength){
+  const light=g.createRadialGradient(x,y,0,x,y,size);light.addColorStop(0,`rgba(${GLOW},${strength})`);light.addColorStop(.12,`rgba(${GLOW},${strength*.45})`);light.addColorStop(1,`rgba(${GLOW},0)`);
+  g.fillStyle=light;g.beginPath();g.arc(x,y,size,0,6.3);g.fill();
+}
+function jellyfish(x,y,size,t){
+  const pulse=1+Math.sin(t*1.5)*.07,w=size*pulse,h=size*.85/pulse;
+  glow(x,y,size*2.6,.2);
+  g.strokeStyle=`rgba(${GLOW},.38)`;g.fillStyle=`rgba(${GLOW},.1)`;g.lineWidth=1.5;
+  g.beginPath();g.moveTo(x-w,y);g.bezierCurveTo(x-w,y-h*1.5,x+w,y-h*1.5,x+w,y);g.quadraticCurveTo(x,y+h*.3,x-w,y);g.fill();g.stroke();
+  for(let i=-2;i<=2;i++){g.beginPath();for(let k=0;k<=10;k++)g.lineTo(x+i*w*.34+Math.sin(t*1.3+k*.6+i)*k*.7,y+h*.1+k*size*.2);g.stroke()}
+}
+function paint(now){
+  const t=still.matches?20:now/1000,[,,twilight,midnight,abyss]=bands,seen=b=>b.top<scrollY+height&&b.top+b.height>scrollY;
+  g.clearRect(0,0,width,height);
+  if(scrollY<760)beams(t);
+  specks.forEach(p=>speck(p,t));
+  if(seen(twilight)){const x=(t*22+width*.62)%(width+500)-250,y=twilight.top+twilight.height*.62-scrollY;g.fillStyle=`rgba(${WHITE},.16)`;shoal.forEach((f,i)=>fish(x+f.x,y+f.y+Math.sin(t*1.4+i)*3,f.size))}
+  if(seen(midnight)&&width>720){  // on a phone there is only text to swim behind
+    const x=width*.86+Math.sin(t/5)*18,y=midnight.top+130+Math.sin(t/3)*14-scrollY;jellyfish(x,y,34,t);
+  }
+  if(seen(abyss)){
+    lights.forEach(l=>glow(l.x*width,abyss.top+abyss.height*l.y-scrollY,l.size,.34*(.55+.45*Math.sin(t*.8+l.beat))));
+    jellyfish(width*.47+Math.sin(t/6)*16,abyss.top+abyss.height*.42+Math.sin(t/3.4)*16-scrollY,Math.min(22,width*.05),t+2);
+  }
+}
+function loop(now){
+  if(still.matches)return;
+  if(now-last>=FRAME-2){last=now;paint(now)}
+  requestAnimationFrame(loop);
+}
+function refresh(){measure();paint(performance.now())}
+function begin(){refresh();requestAnimationFrame(loop)}
+new ResizeObserver(refresh).observe(document.body);
+addEventListener('resize',refresh);
+addEventListener('scroll',()=>{if(still.matches)paint(0)},{passive:true});
+still.addEventListener('change',begin);
+begin();
 }
 </script></body></html>

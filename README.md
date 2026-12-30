@@ -18,6 +18,9 @@ uses them. The exceptions are the stitching and the shapes inside drawings.
   From twilight down it is dark in both modes (`color-scheme: dark` on the band does it). Undyed
   cotton between, navy to read, pink for "look here". Red is yarn and nothing else. Brass is metal
   and thread. Each colour is one `light-dark(day, night)` pair.
+- **Life:** the last script draws what lives in the water, on one canvas behind the text: beams of
+  light, bubbles, a shoal, snow, jellyfish. The further down, the more. It stands still for anyone
+  who has asked for less motion.
 - **Workwear:** double topstitching where two bands meet, patches sewn on, numbers on tags.
 - **Grid:** 12 columns, 4 on a phone (720 px and less). A thing takes 4, 6, 8 or all of them.
   Space comes in multiples of four.

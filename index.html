@@ -5,6 +5,7 @@
 <meta name="description" content="A knitting pattern for a red ribbed fisherman's cap, sized to your head. Stickmönster på en röd, ribbad fiskarmössa, efter dina mått.">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // Language: the link (?lang=sv), then what was chosen last, then the browser. Set before anything is drawn.
 {
@@ -16,18 +17,20 @@
 </script>
 <style>
 @font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(fonts/familjen-grotesk.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}
 
 /* 1. The values, named by what they are for. The rest of the page uses these. */
 :root{
   color-scheme:light dark;
 
-  /* Type: five sizes. A lead is always a multiple of four. */
-  --face:"Familjen Grotesk",system-ui,sans-serif;
-  --title:700 3rem/3.25rem var(--face);       /* 48/52: the page */
-  --heading:700 1.75rem/2rem var(--face);     /* 28/32: a step, a number to remember */
-  --sub:700 1.25rem/1.5rem var(--face);       /* 20/24: inside a step, a size being set */
+  /* Type: two faces, five sizes. A lead is always a multiple of four. */
+  --face:"Familjen Grotesk",system-ui,sans-serif;                  /* what is read */
+  --label:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;  /* what is stamped on: headings, buttons, numbers */
+  --title:700 3.5rem/3.5rem var(--label);     /* 56/56: the page */
+  --heading:700 2rem/2rem var(--label);       /* 32/32: a step, a number to remember */
+  --name:700 1.25rem/1.5rem var(--label);     /* 20/24: what is pressed, a tag */
+  --sub:700 1.25rem/1.5rem var(--face);       /* 20/24: inside a step */
   --text:400 1.0625rem/1.75rem var(--face);   /* 17/28: what is read */
-  --name:700 1.0625rem/1.5rem var(--face);    /* 17/24: what is pressed */
   --note:400 .875rem/1.25rem var(--face);     /* 14/20: what goes with it, and all text in drawings */
 
   /* Space: how far apart things are says how much they have to do with each other. */
@@ -39,30 +42,29 @@
   /* Shape. */
   --round:4px; --press:48px; --edge:2px; --hair:1px;
 
-  /* Colour, by what it is for. Red is yarn, and nothing else. */
-  --sea-0:#9ad3df; --sea-1:#88c9d8; --sea-2:#7cc2d3; --sea-3:#73bbce; --sea-4:#5eaac1;  /* a dive: each band of sea starts where the last one ended */
-  --sheet:#f8f6ef;                            /* undyed cotton */
-  --thread:var(--brass);                           /* topstitching, where two pieces meet */
-  --ink:#10263a; --soft:#29475b;              /* what is read, and what goes with it */
-  --line:#c9d3da;                             /* a hairline */
-  --wash:#f8dfda;                             /* look here: a tip, a round that decreases */
-  --yarn:#b3261e; --yarn-shade:#7d1712; --yarn-light:#d9857e; --on-yarn:#ffffff;
+  /* Colour, by what it is for: by day, by night. Red is yarn, and nothing else. */
+  --surface:linear-gradient(light-dark(#9ad3df,#1c5066),light-dark(#7cc2d3,#184860));   /* a dive, */
+  --shallow:linear-gradient(light-dark(#74bdcf,#164459),light-dark(#549fb7,#123c50));   /* top to bottom. */
+  --twilight:linear-gradient(#123f54,#0e3346);                                          /* From here the light is gone, */
+  --midnight:linear-gradient(#0d2f41,#0a2535);                                          /* by day too. */
+  --abyss:linear-gradient(#081e2b,#04111a);                                             /* where the diver stands */
+  --sheet:light-dark(#f8f6ef,#22343f);        /* undyed cotton, navy canvas */
+  --ink:light-dark(#10263a,#eef6f4);          /* what is read */
+  --soft:light-dark(#29475b,#a9c3cc);         /* what goes with it */
+  --line:light-dark(#c9d3da,#465c68);         /* a hairline */
+  --wash:light-dark(#f8dfda,#5a2a2b);         /* look here: a tip, a round that decreases */
+  --yarn:light-dark(#b3261e,#ee5a4e); --yarn-shade:light-dark(#7d1712,#96261f); --yarn-light:light-dark(#d9857e,#ffb3ab); --on-yarn:light-dark(#ffffff,#0a1c2b);
   --brass:#c67a36; --brass-shade:#8a4f20; --brass-light:#e2ab5c; --glass:#12394a;  /* the diver's helmet */
-  --deep:#123f54;                             /* the bottom, where the diver stands */
+  --thread:var(--brass);                      /* topstitching, where two pieces meet */
 }
-@media(prefers-color-scheme:dark){:root{
-  --sea-0:#113747; --sea-1:#0f3040; --sea-2:#0d2b39; --sea-3:#0b2633; --sea-4:#09202c; --deep:#061823;
-  --sheet:#173f51; --ink:#eef6f4; --soft:#a9c3cc; --line:#355a6b; --wash:#5a2a2b;
-  --yarn:#ee5a4e; --yarn-shade:#96261f; --yarn-light:#ffb3ab; --on-yarn:#0a1c2b;
-}}
-@media(max-width:720px){:root{--title:700 2.25rem/2.5rem var(--face); --columns:4; --gutter:16px; --side:16px; --section:32px}}
+@media(max-width:720px){:root{--title:700 2.75rem/2.75rem var(--label); --columns:4; --gutter:16px; --side:16px; --section:32px}}
 
 /* 2. The ground everything stands on. */
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--sea-0);color:var(--ink);font:var(--text)}
+body{margin:0;background:light-dark(#9ad3df,#1c5066);color:var(--ink);font:var(--text)}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0}
-h1{font:var(--title);letter-spacing:-.025em}h2{font:var(--heading);letter-spacing:-.02em}h3{font:var(--sub);letter-spacing:-.01em}
+h1{font:var(--title)}h2{font:var(--heading)}h1,h2,.choice{text-transform:uppercase;letter-spacing:.01em}h3{font:var(--sub);letter-spacing:-.01em}
 ul,ol{padding-left:var(--group)}li+li{margin-top:var(--joined)}
 a{color:inherit;text-underline-offset:3px}
 button,input{font:var(--name);color:inherit;margin:0}
@@ -72,11 +74,11 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 
 /* 3. The grid. */
 .band{position:relative;padding-block:calc(var(--section) + var(--close)) var(--section)}
-.surface{background:linear-gradient(var(--sea-0),var(--sea-1));padding-bottom:var(--section)}
-.sea-1{background:linear-gradient(var(--sea-1),var(--sea-2))}.sea-2{background:linear-gradient(var(--sea-2),var(--sea-3))}.sea-3{background:linear-gradient(var(--sea-3),var(--sea-4))}
+.surface{background:var(--surface);padding-bottom:var(--section)}
+.shallow{background:var(--shallow)}
 .sheet{background:var(--sheet)}
-/* down here it is dark in both modes */
-.deep{background:var(--deep);color:var(--ink);--ink:#eef6f4;--soft:#a9c3cc;--yarn:#ee5a4e;--yarn-shade:#96261f}
+.twilight,.midnight,.abyss{color-scheme:dark;color:var(--ink)}
+.twilight{background:var(--twilight)}.midnight{background:var(--midnight)}.abyss{background:var(--abyss)}
 /* the seam: two rows of topstitching */
 .band::before{content:"";position:absolute;inset:var(--close) 0 auto;height:7px;
   --row:repeating-linear-gradient(90deg,var(--thread) 0 9px,transparent 9px 14px);
@@ -97,7 +99,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 
 /* a step's number, on a tag */
 .numbered{display:grid;grid-template-columns:auto 1fr;gap:var(--inside);align-items:start}
-.tag{min-width:var(--part);height:var(--part);border-radius:var(--round);background:var(--ink);color:var(--sheet);font:var(--sub);line-height:var(--part);text-align:center}
+.tag{min-width:var(--part);height:var(--part);border-radius:var(--round);background:var(--ink);color:var(--sheet);font:var(--name);line-height:var(--part);text-align:center}
 
 /* a patch, sewn on: the tip, and the choice that is made */
 .tip,.choice{position:relative}
@@ -110,13 +112,13 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 
 /* a choice: one of a few */
 .choice{display:block;width:100%;min-height:calc(var(--press) + var(--apart));padding:var(--close);border:var(--edge) solid var(--ink);border-radius:var(--round);background:var(--sheet);text-align:center;cursor:pointer}
-.choice small{display:block;font:var(--note)}
+.choice small{display:block;font:var(--note);text-transform:none;letter-spacing:0}
 .choice[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
 
 /* a number: on a line, not in a box */
 .number label{display:block;font:var(--note);font-weight:700}
 .number div{display:grid;grid-template-columns:var(--press) 1fr var(--press);border-bottom:var(--edge) solid var(--ink)}
-.number button,.number input{height:var(--press);padding:0;border:0;border-radius:0;background:none;font:var(--sub);text-align:center;width:100%}
+.number button,.number input{height:var(--press);padding:0;border:0;border-radius:0;background:none;font:var(--heading);text-align:center;width:100%}
 .number button{cursor:pointer}
 .number :focus-visible{outline-offset:-3px}
 
@@ -127,7 +129,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 .tip{background:var(--wash);border-radius:var(--round);padding:var(--apart) var(--group)}
 
 /* a round of the crown */
-.rounds{row-gap:var(--close)}
+.rounds{row-gap:var(--close);color-scheme:light dark;color:var(--ink)}  /* cotton by day, though the water is dark */
 .round{display:grid;grid-template-columns:var(--group) 2ch 1fr auto;gap:var(--inside);align-items:center;min-height:var(--press);padding-inline:var(--inside);border-radius:var(--round);background:var(--sheet);cursor:pointer}
 .round.dec{background:var(--wash);font-weight:700}
 .round input{width:var(--group);height:var(--group);accent-color:var(--ink)}
@@ -188,7 +190,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
   <p id="skein" class="full"></p>
 </div></section>
 
-<section class="band sea-1"><div class="grid">
+<section class="band shallow"><div class="grid">
   <h2 class="full numbered"><span class="tag">1</span><span><span lang="sv">Provlappen avgör storleken</span><span lang="en">The swatch decides the size</span></span></h2>
   <div class="half flow">
     <div lang="sv"><p>Lägg upp 40 maskor med dubbel tråd på 3 mm. Sticka 1 rät, 1 avig i 10 cm. Handtvätta svalt och låt plantorka.</p><p>Lägg lappen platt <b>utan att töja</b>. Räkna de räta raderna på 10 cm och multiplicera med 2, eftersom de aviga gömmer sig emellan.</p></div>
@@ -213,7 +215,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
   </div>
 </div></section>
 
-<section class="band sea-2"><div class="grid">
+<section class="band twilight"><div class="grid">
   <h2 class="full numbered"><span class="tag">3</span><span><span lang="sv">Markera de 4 linjerna</span><span lang="en">Mark the 4 lines</span></span></h2>
   <div class="half flow">
     <div lang="sv"><p>Sätt en låsbar markör <b>i själva maskan</b>, inte mellan två maskor: maska <b data-o="marks"></b>.</p><p>Alla fyra ska vara <b>räta</b>. Är någon avig, räkna om från varvets början.</p><p>Varvet börjar mellan två linjer, så du slipper minska precis där varven möts.</p></div>
@@ -236,7 +238,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
   <div class="half drawing" id="chart"></div>
 </div></section>
 
-<section class="band sea-3"><div class="grid">
+<section class="band midnight"><div class="grid">
   <h2 class="full numbered"><span class="tag">5</span><span><span lang="sv">Toppen, varv för varv</span><span lang="en">The crown, round by round</span></span></h2>
   <p class="wide"><span lang="sv"><b>Minska</b> är den raka minskningen från steg 4, vid alla 4 markörerna. <b>Rakt</b> är att sticka runt som maskorna visar sig. Siffran till höger är antalet maskor efter varvet. Byt till strumpstickor när det blir trångt.</span><span lang="en"><b>Decrease</b> is the straight decrease from step 4, at all 4 markers. <b>Plain</b> means knit the knits and purl the purls. The number on the right is how many stitches you have after the round. Change to double-pointed needles when it gets tight.</span></p>
   <h3 id="prog" class="full" aria-live="polite"></h3>
@@ -258,7 +260,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 </dl>
 <div class="grid" style="padding-top:var(--group)"><p class="full tip"><span lang="sv">Maskantalen kontrollräknas varv för varv när du ändrar måtten. Mönstret är däremot inte provstickat, så lita på provlappen och provningen före allt annat.</span><span lang="en">The stitch counts are checked round by round when you change the sizes. But the pattern has not been test knitted, so trust your swatch and trying it on before anything else.</span></p></div></section>
 
-<section class="band deep"><div class="grid">
+<section class="band abyss"><div class="grid">
   <h2 class="full"><span lang="sv">Dykarnas röda mössa</span><span lang="en">The divers' red cap</span></h2>
   <div class="half flow">
     <div lang="sv"><p><b>Först kom hjälmdykarna.</b> Under kopparhjälmen höll en stickad mössa huvudet varmt och håret borta från ögon och ventil. En dykhandbok från 1935 rekommenderar någon form av mössa vid långa stopp.</p><p><b>Varför röd?</b> En vanlig förklaring är säkerhet. Dykaren satt tungt klädd på däck och behövde synas för den som körde kranen. Det finns andra berättelser, bland annat om fångar i Toulon, men ursprunget är inte säkert belagt.</p></div>
@@ -432,7 +434,7 @@ function rows(){
 }
 function draw(){
   if(!R)return;const c=$('hat'),w=c.clientWidth,Q=c.clientHeight,dp=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=w*dp;c.height=Q*dp;g.scale(dp,dp);
-  const css=getComputedStyle(document.documentElement),tone=n=>css.getPropertyValue(n).trim(),YARN=tone('--yarn'),SHADE=tone('--yarn-shade'),LIGHT=tone('--yarn-light');
+  const tone=n=>{c.style.color=`var(${n})`;return getComputedStyle(c).color},YARN=tone('--yarn'),SHADE=tone('--yarn-shade'),LIGHT=tone('--yarn-light');
   const rad=R.C/2/Math.PI,V=Math.max(0,R.H-rad*Math.PI/2),t=.5,st=Math.sin(t),ct=Math.cos(t),sc=R.H-R.crown;
   const prof=a=>{if(a<=V)return[rad,a,0];const f=(a-V)/(R.H-V)*Math.PI/2;return[rad*Math.cos(f),V+rad*Math.sin(f),f]};
   const top=V+rad,span=Math.max(top*ct+rad*st*1.05+1,13),k=Math.min((Q-16)/span,(w-20)/(2*rad+2)),cx=w/2,by=Q-8-(rad+.5)*st*k;

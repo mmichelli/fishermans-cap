@@ -11,22 +11,23 @@ Everything is in `index.html`; GitHub Pages serves it as it is, with no build.
 ## The design
 
 The values are at the top of the style sheet, named by what they are for, and the rest of the page
-uses them. The exceptions are the stitching, the shapes inside drawings, and `.deep`, which is dark
-in both modes and so sets its own ink and yarn.
+uses them. The exceptions are the stitching and the shapes inside drawings.
 
 - **Parts:** a choice, a number on a line, a figure, a tip, a round, a drawing.
-- **Colour:** the page is a dive: `--sea-0` to `--sea-4` get deeper from top to bottom, and the
-  diver stands in `--deep`. Undyed cotton between, navy to read, pink for "look here". Red is yarn
-  and nothing else. Brass is metal and thread. Dark mode has its own set.
+- **Colour:** the page is a dive: `--surface`, `--shallow`, `--twilight`, `--midnight`, `--abyss`.
+  From twilight down it is dark in both modes (`color-scheme: dark` on the band does it). Undyed
+  cotton between, navy to read, pink for "look here". Red is yarn and nothing else. Brass is metal
+  and thread. Each colour is one `light-dark(day, night)` pair.
 - **Workwear:** double topstitching where two bands meet, patches sewn on, numbers on tags.
 - **Grid:** 12 columns, 4 on a phone (720 px and less). A thing takes 4, 6, 8 or all of them.
   Space comes in multiples of four.
-- **Type:** Familjen Grotesk in five sizes: 48 (36 on a phone), 28, 20, 17, 14. Words in drawings
-  stay at 14 however wide the drawing is.
+- **Type:** Barlow Condensed for what is stamped on (title, headings, buttons, numbers) and
+  Familjen Grotesk for what is read, in five sizes: 56 (44 on a phone), 32, 20, 17, 14. Words in
+  drawings stay at 14 however wide the drawing is.
 
 ## Changing it
 
 Every text is written twice, side by side: `lang="sv"` and `lang="en"` in the page, and `WORDS` in
 the script. `plan()` is the calculation, and does not know about either.
 
-The typeface is under the SIL Open Font License, in `fonts/OFL.txt`.
+Both typefaces are under the SIL Open Font License; the licences are in `fonts/`.

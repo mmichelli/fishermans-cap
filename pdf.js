@@ -90,7 +90,10 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
           for (const word of line.words) {
             for (const piece of word) {
               const w = measure(piece, style); doc.setTextColor(colour); doc.text(piece.text, at, base);
-              if (piece.url) doc.link(at, base - size, w, lead, { url: piece.url });
+              if (piece.url) {
+                doc.link(at, base - size, w, lead, { url: piece.url });
+                doc.setDrawColor(colour); doc.setLineWidth(.5); doc.line(at, base + 2, at + w, base + 2);
+              }
               at += w;
             }
             at += space;
@@ -157,7 +160,7 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
     switch (e.tagName) {
       case 'UL': case 'OL': return list(e, width);
       case 'H2': return heading(e, width);
-      case 'H3': case 'DT': return text(e, width, 'sub');
+      case 'H3': case 'H4': case 'DT': return text(e, width, 'sub');
       case 'P': case 'DD': return e.classList.contains('note') ? text(e, width, 'note', { colour: COLOUR.soft }) : text(e, width);
       default: return inside(e, width);
     }
@@ -208,7 +211,10 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
   const half = 6 * COLUMN + 5 * GUTTER, right = PAGE.margin + half + GUTTER;
   const figure = (number, name) => stack([text(number, 74, 'heading'), text(name, 74, 'note', { colour: COLOUR.soft })], 0);
   const top = stack([
-    text(words.title, half, 'title', { capitals: true }), text(document.getElementById('lead'), half), text(words.sizes(sizes.c, sizes.h), half, 'sub'),
+    text(words.title, half, 'title', { capitals: true }),
+    text(document.getElementById('way'), half),
+    text(document.getElementById('lead'), half),
+    text(words.sizes(sizes.c, sizes.h), half, 'sub'),
   ], 9);
   const figures = [[plan.N, words.figures[0]], [plan.start + ' cm', words.figures[1]], [plan.cuff + ' cm', words.figures[2]]].map(([n, name]) => figure(String(n), name));
   const topHeight = Math.max(top.height + 18 + Math.max(...figures.map(f => f.height)), half * hat.height / hat.width);

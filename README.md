@@ -10,7 +10,8 @@ GitHub Pages serves the files as they are, with no build:
 
 - `index.html` the pattern: the words, the calculation and the drawings
 - `style.css` every value and part; `style.html` shows them, read live from the style sheet
-- `sea.js` the ship, the waves and the animals, with three.js
+- `sea.js` the sets, with three.js: the sky, the waves and the animals. `ship.js` builds the ship room by
+  room, `models.js` has the paint and the parts, and `studio.js` the light
 - the cap, also with three.js: `fabric.js` works out its shape, `yarn.js` makes the loops, the needles
   and the ball, `cap.js` puts it together, `twin.js` turns, zooms and knits it, and `painted.js` is the
   simpler cap for a machine without a graphics card
@@ -63,7 +64,7 @@ the colours, type, grid, spacing and parts, and how the page is written. In shor
   at 14 px however wide the drawing is.
 - **Scenes:** an empty `<div class="scene" data-scene="ship">` becomes a set. There is also `shoal`,
   `submarine`, `jellyfish` and `shark`. They move twelve times a second, and stand still for anyone
-  who has asked for less motion.
+  who has asked for less motion and on a machine without a graphics card.
 
 Without WebGL the sets stay empty and the cap is drawn flat, and the pattern works as usual.
 

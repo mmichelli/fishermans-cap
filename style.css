@@ -25,7 +25,7 @@
   --round:4px; --press:48px; --edge:2px; --hair:1px;
 
   /* Colour, by what it is for: by day, by night. Red is yarn, and nothing else. */
-  --sky:light-dark(#bfdde6,#13263a); --dusk:light-dark(#f6dcc3,#3c4258);                /* the sky, down to the horizon */
+  --sky:light-dark(#efc3b2,#13263a); --dusk:light-dark(#f9e2c8,#3c4258);                /* the sky, down to the horizon */
   --wave-1:light-dark(#b4dccd,#3a6a6c); --wave-2:light-dark(#93cbb9,#2f5c60); --wave-3:light-dark(#68ab9c,#254e54);
   --wave-4:light-dark(#3f857d,#1b4149); --wave-5:light-dark(#1f6664,#14363f); --pencil:light-dark(#2d6a66,#0d2830);
   --surface:linear-gradient(var(--sky),var(--dusk) calc(var(--stage)*.72),var(--wave-5) 0,light-dark(#1b5d5f,#12323c));  /* a dive, */

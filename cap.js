@@ -4,9 +4,10 @@
 // What keeps it quick: all loops go to the graphics card in one call, those on the far side or outside
 // the picture are left out, and only what is seen close up is drawn in full detail.
 
-import { Color, DirectionalLight, BackSide, BoxGeometry, Group, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial, NeutralToneMapping, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer } from './vendor/three-0.188.0.min.js';
+import { Color, DirectionalLight, Group, HemisphereLight, Matrix4, NeutralToneMapping, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from './vendor/three-0.188.0.min.js';
 import { HEAD, ROUNDS, settle } from './fabric.js';
 import { reach, surface } from './painted.js';
+import { studio, unaided } from './studio.js';
 import { block, board, LOOKS, pool, WOOL, Work } from './yarn.js';
 
 const { sin, cos, tan, PI, abs, max, min, sqrt, round, hypot, floor } = Math;
@@ -15,9 +16,7 @@ const FOLDS = 16;  // how many folds the crown bunches up into: a guess, four be
 export const START = { turn: PI / 4, tilt: .36, zoom: 1, x: 0, y: 0 }, NOTHING = -1;
 
 const renderer = new WebGLRenderer({ alpha: true, antialias: true }), scene = new Scene(), camera = new PerspectiveCamera(18, 1, 10, 400);
-const card = renderer.getContext(), name = card.getExtension('WEBGL_debug_renderer_info');
-// a machine without a graphics card gets the knitting painted on a surface
-export const PLAIN = /swiftshader|llvmpipe|software|basic render/i.test(name ? card.getParameter(name.UNMASKED_RENDERER_WEBGL) : '');
+export const PLAIN = unaided(renderer);
 
 const sun = new DirectionalLight('#fff0d8', PLAIN ? 2.6 : 3.1); sun.position.set(-26, 44, 34);
 scene.add(sun, new HemisphereLight('#ffffff', '#7d3a34', PLAIN ? 1.5 : .35));
@@ -25,10 +24,7 @@ if (!PLAIN) {
   renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true;
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -.002; sun.shadow.normalBias = .12;
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 26, bottom: -26, near: 5, far: 120 });
-  // a studio: dark walls and three big soft lamps, which the wool is lit by
-  const studio = new Scene(), wall = new Mesh(new BoxGeometry(30, 20, 30), new MeshBasicMaterial({ color: '#4b5557', side: BackSide })); studio.add(wall);
-  for (const [w, h, x, y, z, light] of [[14, 8, -8, 7, 12, 9], [8, 12, 13, 3, 4, 4], [18, 6, 0, 9.5, -8, 7]]) { const lamp = new Mesh(new BoxGeometry(w, h, .2), new MeshBasicMaterial({ color: new Color(light, light * .95, light * .86) })); lamp.position.set(x, y, z); lamp.lookAt(0, 0, 0); studio.add(lamp); }
-  scene.environment = new PMREMGenerator(renderer).fromScene(studio, .03).texture; scene.environmentIntensity = .55;
+  scene.environment = studio(renderer); scene.environmentIntensity = .55;
 }
 
 /* The shape */

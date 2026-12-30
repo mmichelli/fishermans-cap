@@ -213,15 +213,17 @@ function render(plan, view, w, h, dots) {
   camera.setViewOffset(w, h, view.x, view.y, w / view.zoom, h / view.zoom);  // a closer look at a part of the picture
   // A knitter works from right to left, and the knitting turns under the needles
   const spun = knitting && !view.fold ? (done % 1) * 2 * PI * (view.follow ?? 1) : 0;
-  cap.scale.x = -1; cap.rotation.y = view.turn + spun; sun.target.position.set(0, middle, 0); sun.position.set(-26, middle + 40, 34); sun.target.updateMatrixWorld();
+  // and the knitter sits where the one who looks is, so both needles show; the cap turns back as the cuff is folded
+  const seat = view.mode === 'knit' ? START.turn * (1 - view.fold) : 0;
+  cap.scale.x = -1; cap.rotation.y = view.turn + spun - seat; sun.target.position.set(0, middle, 0); sun.position.set(-26, middle + 40, 34); sun.target.updateMatrixWorld();
   for (const m of shells) reach(m, 0, m.userData.first < turned && !knitting ? Infinity : done);
   for (const m of ghosts) { m.visible = view.mode !== 'knit' && done < Infinity; if (m.visible) reach(m, done, Infinity); }
   if (!PLAIN) { WOOL.sheenColor.set(view.look === 'strain' ? '#8a8a8a' : '#e0564a'); gather(view, done); }
   if (work) {
     work.visible = view.mode === 'knit' && view.fold === 0 && done <= rings.at(-1).at + 1;
     if (work.visible) {
-      work.rotation.y = view.turn; work.dye(RED);
-      work.put({ r: under.r, z: needles + .15, lift: lift(floor(now)) * (1 - now % 1) + lift(min(floor(now) + 1, last)) * (now % 1), turned: spun, over: lyingUnder(floor(now), cap.position.y), left: 1 - done / rings.length, place: { a: .4, r: r + 4.4 }, floor: low, colour: RED });
+      work.rotation.y = view.turn - seat; work.dye(RED);
+      work.put({ r: under.r, z: needles + .15, lift: lift(floor(now)) * (1 - now % 1) + lift(min(floor(now) + 1, last)) * (now % 1), turned: spun, over: lyingUnder(floor(now), cap.position.y), left: 1 - done / rings.length, place: { a: 1.1, r: r + 4.4 }, floor: low, colour: RED });
     }
   }
   renderer.setPixelRatio(dots); renderer.setSize(w, h, false); renderer.render(scene, camera);

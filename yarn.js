@@ -92,7 +92,7 @@ export function block(wide, tall, edge, foot) {
 // The knitter sits in front: one tip of the circular needle comes in from each side, they cross in the stitch
 // that is being knitted, and the knitting turns under them. A round that is too small for the circular needle
 // sits on four double-pointed needles, and a fifth one does the knitting.
-const TIP = 9, PIN = 20;
+const TIP = 7.5, PIN = 20;
 export const TIGHT = 34;  // cm around: less than this does not go on the circular needle
 // how far a tip turns in from the edge of the round, so that the stitches nearest the point lie along it
 export const lean = r => 2 * PI * r < TIGHT ? 0 : .9 * asin(min(1, TIP / 2 / r));
@@ -121,13 +121,13 @@ export class Work extends Group {
   put({ r, z, lift, turned, over, left, place, floor, colour }) {
     const at = new Vector3(0, z, r), pins = 2 * PI * r < TIGHT, size = 3.7 * (.12 + .88 * left) ** (1 / 3);
     // a needle from one side: its point a little past the stitch, the rest of it out to that side
-    const hold = (stick, way, long, turn) => { stick.position.copy(at); stick.rotation.set(0, way * turn, 0); stick.rotateZ(way * (PI / 2 + lift)); stick.translateY(1.3 - long / 2); stick.translateZ(way > 0 ? .4 : .1); stick.updateMatrix(); };
+    const hold = (stick, way, long, turn, tilt) => { stick.position.copy(at); stick.rotation.set(0, way * turn, 0); stick.rotateZ(way * (PI / 2 + tilt)); stick.translateY(1.3 - long / 2); stick.translateZ(way > 0 ? .4 : .1); stick.updateMatrix(); };
     for (const tip of this.tips) tip.visible = !pins; this.cord.visible = !pins; this.pin.visible = this.four.visible = pins;
     if (pins) {
-      hold(this.pin, 1, PIN, 0); this.four.rotation.y = turned;
+      hold(this.pin, 1, PIN, 0, 0); this.pin.position.y += .55; this.four.rotation.y = turned;  // the fifth needle lies level across the others
       this.four.children.forEach((stick, i) => { const a = i * PI / 2 + PI / 4, half = .82 * r; stick.position.set(half * sin(a), z + .1 + .34 * (i % 2), half * cos(a)); stick.rotation.set(0, a, PI / 2); });
     } else {
-      this.tips.forEach((tip, i) => hold(tip, i ? 1 : -1, TIP, lean(r)));
+      this.tips.forEach((tip, i) => hold(tip, i ? 1 : -1, TIP, lean(r), lift));
       // the cord leaves the back end of one tip, goes round behind with the stitches on it, and comes back to the other
       const ends = this.tips.map(tip => [-TIP / 2 + .5, -TIP / 2 - 1.2].map(y => new Vector3(0, y, 0).applyMatrix4(tip.matrix)));
       const from = min(2.6, Math.atan2(ends[1][1].x, ends[1][1].z) + .45), round = [];

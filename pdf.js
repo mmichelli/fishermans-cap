@@ -5,13 +5,13 @@
 
 const PAGE = { width: 595.28, height: 841.89, margin: 48, foot: 40 };
 const WIDTH = PAGE.width - 2 * PAGE.margin, GUTTER = 20, COLUMN = (WIDTH - 11 * GUTTER) / 12;
-const COLOUR = { sea: '#cfeaf0', ink: '#10263a', soft: '#29475b', line: '#c9d3da', wash: '#f8dfda', thread: '#c67a36', white: '#ffffff' };
+const COLOUR = { sea: '#d3ebe2', ink: '#10263a', soft: '#29475b', line: '#c9d3da', wash: '#f8dfda', thread: '#c67a36', white: '#ffffff' };
 // face, weight, size, lead
 const STYLE = {
-  title: ['Barlow', 'bold', 40, 42], heading: ['Barlow', 'bold', 22, 24], name: ['Barlow', 'bold', 14, 18],
+  title: ['Jost', 'bold', 31, 34], heading: ['Jost', 'bold', 18, 24], name: ['Jost', 'bold', 13, 18],
   sub: ['Familjen', 'bold', 12, 16], text: ['Familjen', 'normal', 10, 14], note: ['Familjen', 'normal', 8.5, 12],
 };
-const FONTS = [['familjen-400', 'Familjen', 'normal'], ['familjen-700', 'Familjen', 'bold'], ['barlow-700', 'Barlow', 'bold']];
+const FONTS = [['familjen-400', 'Familjen', 'normal'], ['familjen-700', 'Familjen', 'bold'], ['jost-700', 'Jost', 'bold']];
 const ADDRESS = (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
 
 const near = path => new URL(path, import.meta.url).href;
@@ -43,7 +43,7 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
   doc.setLanguage(lang);
 
   /* Words */
-  const skipped = e => (e.lang && e.lang !== lang) || e.classList.contains('screen') || ['BUTTON', 'DETAILS', 'CANVAS'].includes(e.tagName);
+  const skipped = e => (e.lang && e.lang !== lang) || e.classList.contains('screen') || e.classList.contains(plan.tube ? 'crowned' : 'sleeve') || ['BUTTON', 'DETAILS', 'CANVAS'].includes(e.tagName);
   function pieces(node, look = {}) {
     if (node.nodeType === Node.TEXT_NODE) return [{ ...look, text: node.textContent.replace(/[ \t\n]+/g, ' ') }];
     if (node.nodeType !== Node.ELEMENT_NODE || skipped(node)) return [];
@@ -119,8 +119,7 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
   document.body.append(table);
   function drawing(svg, width) {
     const { width: w, height: h } = svg.viewBox.baseVal, height = width * h / w, copy = svg.cloneNode(true);
-    const arrow = document.getElementById('a').cloneNode(true), defs = document.createElementNS(svg.namespaceURI, 'defs');
-    defs.append(arrow); copy.prepend(defs); table.replaceChildren(copy);
+    table.replaceChildren(copy);
     for (const e of copy.querySelectorAll('*')) {
       const look = getComputedStyle(e);
       for (const name of ['fill', 'stroke']) if (e.hasAttribute(name) || e.style[name]) e.setAttribute(name, look[name]);
@@ -137,13 +136,13 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
   /* Things on the page, one kind at a time */
   function list(e, width) {
     const numbered = e.tagName === 'OL';
-    return stack([...e.children].map((li, i) => indent(text(li, width - 16), 16, (x, y) => text(numbered ? `${i + 1}.` : '•', 14).draw(x + (numbered ? 0 : 3), y))), 3);
+    return stack([...e.children].filter(li => !skipped(li)).map((li, i) => indent(text(li, width - 16), 16, (x, y) => text(numbered ? `${i + 1}.` : '•', 14).draw(x + (numbered ? 0 : 3), y))), 3);
   }
   function heading(e, width) {
     const tag = e.querySelector('.tag');
     if (!tag) return text(e, width, 'heading', { capitals: true });
     return indent(text(tag.nextElementSibling, width - 32, 'heading', { capitals: true }), 32, (x, y) => {
-      doc.setFillColor(COLOUR.ink); doc.roundedRect(x, y, 23, 23, 3, 3, 'F'); pen('name'); doc.setTextColor(COLOUR.white); doc.text(tag.textContent, x + 11.5, y + 16.3, { align: 'center' });
+      doc.setFillColor(COLOUR.ink); doc.roundedRect(x, y, 23, 23, 3, 3, 'F'); pen('name'); doc.setTextColor(COLOUR.white); doc.text(pieces(tag).map(piece => piece.text).join(''), x + 11.5, y + 16.3, { align: 'center' });
     });
   }
   function patch(inside, width) {
@@ -209,14 +208,13 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
 
   /* The top of the first page */
   const half = 6 * COLUMN + 5 * GUTTER, right = PAGE.margin + half + GUTTER;
-  const figure = (number, name) => stack([text(number, 74, 'heading'), text(name, 74, 'note', { colour: COLOUR.soft })], 0);
+  const figure = ({ children: [number, name] }) => stack([text(number, 74, 'heading'), text(name, 74, 'note', { colour: COLOUR.soft })], 0);
   const top = stack([
     text(words.title, half, 'title', { capitals: true }),
-    text(document.getElementById('way'), half),
     text(document.getElementById('lead'), half),
     text(words.sizes(sizes.c, sizes.h), half, 'sub'),
   ], 9);
-  const figures = [[plan.N, words.figures[0]], [plan.start + ' cm', words.figures[1]], [plan.cuff + ' cm', words.figures[2]]].map(([n, name]) => figure(String(n), name));
+  const figures = [...document.querySelectorAll('.figure')].map(figure);
   const topHeight = Math.max(top.height + 18 + Math.max(...figures.map(f => f.height)), half * hat.height / hat.width);
   doc.setFillColor(COLOUR.sea); doc.rect(0, 0, PAGE.width, topHeight + 68, 'F');
   await top.draw(PAGE.margin, 36);
@@ -226,7 +224,7 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
 
   /* The rest, section by section */
   const floor = PAGE.height - PAGE.foot - 12;
-  const sections = [...document.querySelectorAll('main > section')].slice(1);
+  const sections = [...document.querySelectorAll('main > section')].slice(1).filter(section => !skipped(section));
   for (const section of sections) {
     const rows = [...section.querySelectorAll(':scope > .grid')].flatMap(rowsOf);
     y += 24;

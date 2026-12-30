@@ -6,8 +6,21 @@ height, and the page works out the cast-on, the markers and every round of the c
 Open it at https://mmichelli.github.io/fishermans-cap/. `?lang=sv` or `?lang=en` links straight to
 one language; otherwise it follows what was chosen last, and then the browser.
 
-GitHub Pages serves the files as they are, with no build. The page is `index.html`, and `pdf.js`
-makes the PDF.
+GitHub Pages serves the files as they are, with no build:
+
+- `index.html` the pattern: the words, the calculation and the drawings
+- `style.css` every value and part; `style.html` shows them, read live from the style sheet
+- `sea.js` the ship, the waves and the animals, and `cap.js` the cap, both with three.js
+- `pdf.js` the PDF
+- `lang.js` picks the language, and `credits.html` says thank you
+
+## The three caps
+
+The short and the tall cap are knitted from the edge up and decreased along four lines. `plan()`
+works them out, round by round. The divers' cap is a tube twice as long as the cap and its cuff,
+closed at both ends and pushed into itself, as the Historical Diving Society describes the
+originals. `tube()` works that one out. What only one kind needs has the class `crowned` or
+`sleeve`, and the page shows the right one.
 
 ## The PDF
 
@@ -18,23 +31,24 @@ svg2pdf.js, both MIT) and the typefaces in `fonts/pdf/` are fetched only when so
 
 ## The design
 
-The values are at the top of the style sheet, named by what they are for, and the rest of the page
-uses them. The exceptions are the stitching and the shapes inside drawings.
+A Wes Anderson film, and *The Life Aquatic* most of all: straight on, everything in the middle, small
+models in matt paint, lettering like Futura, and one red thing. The style guide, `style.html`, shows
+the colours, type, grid, spacing and parts, and how the page is written. In short:
 
-- **Parts:** a choice, a number on a line, a figure, a tip, a round, a drawing.
-- **Colour:** the page is a dive: `--surface`, `--shallow`, `--twilight`, `--midnight`, `--abyss`.
-  From twilight down it is dark in both modes (`color-scheme: dark` on the band does it). Undyed
-  cotton between, navy to read, pink for "look here". Red is yarn and nothing else. Brass is metal
-  and thread. Each colour is one `light-dark(day, night)` pair.
-- **Life:** the last script draws what lives in the water, on one canvas behind the text: beams of
-  light, bubbles, a shoal, snow, jellyfish. The further down, the more. It stands still for anyone
+- **Colour** is named by what it is for, with one `light-dark(day, night)` pair each. Red is yarn and
+  nothing else. The page is a dive, so the water gets darker on the way down.
+- **Grid:** 12 columns, 4 on a phone (720 px and less). A thing takes 4, 6, 8 or all of them, and
+  what stands alone stands in the middle. Space comes in multiples of four.
+- **Type:** Jost for what is stamped on and Familjen Grotesk for what is read. Words in drawings stay
+  at 14 px however wide the drawing is.
+- **Scenes:** an empty `<div class="scene" data-scene="ship">` becomes a set. There is also `shoal`,
+  `submarine`, `jellyfish` and `shark`. They move twelve times a second, and stand still for anyone
   who has asked for less motion.
-- **Workwear:** double topstitching where two bands meet, patches sewn on, numbers on tags.
-- **Grid:** 12 columns, 4 on a phone (720 px and less). A thing takes 4, 6, 8 or all of them.
-  Space comes in multiples of four.
-- **Type:** Barlow Condensed for what is stamped on (title, headings, buttons, numbers) and
-  Familjen Grotesk for what is read, in five sizes: 56 (44 on a phone), 32, 20, 17, 14. Words in
-  drawings stay at 14 however wide the drawing is.
+
+Without WebGL the sets stay empty and the cap is drawn flat, and the pattern works as usual.
+
+`vendor/three-0.188.0.min.js` holds only the parts of three.js that are used. To add one, name it in
+an `export { ... } from 'three'` file and bundle that with `bun build --minify --format esm`.
 
 ## What it remembers
 
@@ -44,6 +58,6 @@ The ticks are kept for each size by itself, so a slip on the size does not lose 
 ## Changing it
 
 Every text is written twice, side by side: `lang="sv"` and `lang="en"` in the page, and `WORDS` in
-the script. `plan()` is the calculation, and does not know about either.
+the script. `plan()` and `tube()` are the calculations, and do not know about either.
 
 Both typefaces are under the SIL Open Font License; the licences are in `fonts/`.

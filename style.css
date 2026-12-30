@@ -1,0 +1,199 @@
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(fonts/familjen-grotesk.woff2) format("woff2")}
+@font-face{font-family:"Jost";font-weight:700;font-display:swap;src:url(fonts/jost-700.woff2) format("woff2")}
+
+/* 1. The values, named by what they are for. The rest of the page uses these. */
+:root{
+  color-scheme:light dark;
+
+  /* Type: two faces, five sizes. A lead is always a multiple of four. */
+  --face:"Familjen Grotesk",system-ui,sans-serif;                  /* what is read */
+  --label:"Jost","Futura",system-ui,sans-serif;  /* what is stamped on: headings, buttons, numbers */
+  --title:700 4.5rem/4.5rem var(--label);     /* 72/72: the page */
+  --heading:700 2rem/2rem var(--label);       /* 32/32: a step, a number to remember */
+  --name:700 1.25rem/1.5rem var(--label);     /* 20/24: what is pressed, a tag */
+  --sub:700 1.25rem/1.5rem var(--face);       /* 20/24: inside a step */
+  --text:400 1.0625rem/1.75rem var(--face);   /* 17/28: what is read */
+  --note:400 .875rem/1.25rem var(--face);     /* 14/20: what goes with it, and all text in drawings */
+
+  /* Space: how far apart things are says how much they have to do with each other. */
+  --joined:4px; --close:8px; --inside:12px; --apart:16px; --group:24px; --section:48px;
+
+  /* The grid: twelve columns, four on a phone. */
+  --columns:12; --gutter:24px; --side:32px; --page:1080px;
+
+  /* Shape. */
+  --round:4px; --press:48px; --edge:2px; --hair:1px;
+
+  /* Colour, by what it is for: by day, by night. Red is yarn, and nothing else. */
+  --sky:light-dark(#bfdde6,#13263a); --dusk:light-dark(#f6dcc3,#3c4258);                /* the sky, down to the horizon */
+  --wave-1:light-dark(#b4dccd,#3a6a6c); --wave-2:light-dark(#93cbb9,#2f5c60); --wave-3:light-dark(#68ab9c,#254e54);
+  --wave-4:light-dark(#3f857d,#1b4149); --wave-5:light-dark(#1f6664,#14363f); --pencil:light-dark(#2d6a66,#0d2830);
+  --surface:linear-gradient(var(--sky),var(--dusk) calc(var(--stage)*.72),var(--wave-5) 0,light-dark(#1b5d5f,#12323c));  /* a dive, */
+  --shallow:linear-gradient(light-dark(#1a5a5e,#113039),light-dark(#174f58,#0f2b36));   /* top to bottom. */
+  --twilight:linear-gradient(#154854,#103a48);                                          /* From here the light is gone, */
+  --midnight:linear-gradient(#0e3040,#0a2432);                                          /* by day too. */
+  --abyss:linear-gradient(#081c28,#040f17);                                             /* where the diver stands */
+  --sheet:light-dark(#f8efdc,#22343f);        /* cream, navy canvas */
+  --ink:light-dark(#10263a,#eef6f4);          /* what is read */
+  --soft:light-dark(#29475b,#a9c3cc);         /* what goes with it */
+  --line:light-dark(#c9d3da,#465c68);         /* a hairline */
+  --wash:light-dark(#f8dfda,#5a2a2b);         /* look here: a tip, a round that decreases */
+  --yarn:light-dark(#b3261e,#ee5a4e); --yarn-shade:light-dark(#7d1712,#96261f); --yarn-light:light-dark(#d9857e,#ffb3ab); --on-yarn:light-dark(#ffffff,#0a1c2b);
+  --brass:#c67a36; --brass-shade:#8a4f20; --brass-light:#e2ab5c; --glass:#12394a;  /* the diver's helmet */
+  --yellow:#f7d63e;                           /* lettering on water */
+  --stage:clamp(300px,54svh,560px);           /* how high the ship's scene is */
+  --thread:var(--brass);                      /* topstitching, where two pieces meet */
+}
+@media(max-width:720px){:root{--title:700 min(2.75rem,12vw)/1 var(--label); --columns:4; --gutter:16px; --side:16px; --section:32px}}
+
+/* 2. The ground everything stands on. */
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:var(--text)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h1{font:var(--title)}h2{font:var(--heading)}h1,h2,.choice{text-transform:uppercase;letter-spacing:.01em}h3{font:var(--sub);letter-spacing:-.01em}
+ul,ol{padding-left:var(--group)}li+li{margin-top:var(--joined)}
+a{color:inherit;text-underline-offset:3px}
+button,input{font:var(--name);color:inherit;margin:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main [lang=sv],main [lang=en]{display:none}
+html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
+
+/* 3. The grid. */
+.band{position:relative;padding-block:calc(var(--section) + var(--close)) var(--section)}
+.sheet{background:var(--sheet)}
+/* The water lies at the very back, then what lives in it (#life), then everything else. */
+.sea{position:relative}
+.sea::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--water)}
+/* a set: an empty box that sea.js builds in */
+.scene{height:300px;margin-bottom:calc(-1*var(--section))}.scene[data-scene=shark]{height:440px}
+.scene[data-scene=ship]{height:var(--stage);margin:calc(-1*var(--section)) 0 0}
+#life{position:absolute;left:0;top:0;z-index:-1;pointer-events:none}
+.surface{--water:var(--surface);padding-bottom:var(--section)}.surface,.shallow{--soft:#d9e8e3}
+.shallow{--water:var(--shallow)}.twilight{--water:var(--twilight)}.midnight{--water:var(--midnight)}.abyss{--water:var(--abyss)}
+.sea>.grid{color-scheme:dark;color:var(--ink)}
+/* the seam: two rows of topstitching */
+.band::before{content:"";position:absolute;inset:var(--close) 0 auto;height:7px;
+  --row:repeating-linear-gradient(90deg,var(--thread) 0 9px,transparent 9px 14px);
+  background:var(--row) top/100% 1.5px no-repeat,var(--row) bottom/100% 1.5px no-repeat}
+.grid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:var(--group) var(--gutter);align-items:start;max-width:calc(var(--page) + 2*var(--side));margin-inline:auto;padding-inline:var(--side)}
+.grid .grid{width:100%;padding:0}
+.grid{--four:calc((100% - 2*var(--gutter))/3);--eight:calc(200%/3 - var(--gutter)/3)}  /* columns, for what stands alone in the middle */
+.full,.wide{grid-column:1/-1}.wide{width:100%;max-width:var(--eight);justify-self:center}.half{grid-column:span 6}.third{grid-column:span 4}
+@media(max-width:720px){
+  .grid{--four:100%;--eight:100%}
+  .half,.third{grid-column:1/-1}
+  .scene{height:200px}.scene[data-scene=shark]{height:220px}
+  :root{--stage:clamp(230px,36svh,340px)}
+}
+
+/* 4. The parts. */
+.flow>*+*,.flow>[lang]>*+*{margin-top:var(--apart)}
+.flow>[lang]{margin-top:0}.flow>[lang]~:not([lang]){margin-top:var(--apart)}
+.note{font:var(--note);color:var(--soft)}
+
+/* the opening title, and a card for each chapter: everything in the middle */
+.opening,.center{text-align:center}.opening{padding-top:var(--apart)}
+.opening p{max-width:var(--eight);margin-inline:auto}
+.opening h1,.sea h2{color:var(--yellow)}
+h2.full,h3.full{text-align:center}
+.numbered .tag{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--apart);align-items:center;width:var(--four);margin:0 auto var(--close);font:var(--name);color:var(--ink)}
+.numbered .tag::before,.numbered .tag::after{content:"";border-top:var(--edge) solid}
+html[lang=sv] .numbered .tag{--step:"Steg"}html[lang=en] .numbered .tag{--step:"Step"}
+.numbered .tag>span::before{content:var(--step) " "}
+
+/* a patch, sewn on: the tip, and the choice that is made */
+.tip,.choice{position:relative}
+.tip::after,.choice[aria-pressed=true]::after{content:"";position:absolute;inset:var(--joined);border:1.5px dashed var(--thread);border-radius:2px;pointer-events:none}
+
+/* what only the caps with a crown need, and what only the divers' double one does */
+html.tube .crowned,html:not(.tube) .sleeve{display:none!important}
+
+/* only for the PDF: see pdf.js */
+.paper{display:none!important}
+
+/* the pattern to take along */
+.take{min-height:var(--press);padding:0 var(--group);border:var(--edge) solid var(--ink);border-radius:var(--round);background:none;text-transform:uppercase;letter-spacing:.01em;cursor:pointer;justify-self:center;width:var(--four)}
+.take:disabled{cursor:progress}
+
+/* printed straight from the browser */
+@page{margin:15mm}
+@media print{
+  :root,.twilight,.midnight,.abyss{color-scheme:light}
+  main>*{--water:none;background:none!important}
+  #life,.scene,.take,.more-rounds,[data-lang]{display:none}
+}
+
+/* which language */
+header{position:relative;z-index:1}  /* on the sky, above the ship */
+.langs{display:flex;justify-content:flex-end;gap:var(--group)}
+.langs button{min-height:var(--press);padding:0;border:0;background:none;font:var(--note);color:var(--soft);cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:var(--edge);text-underline-offset:6px}
+
+/* a choice: one of a few */
+.choice{display:block;width:100%;min-height:calc(var(--press) + var(--apart));padding:var(--close);border:var(--edge) solid var(--ink);border-radius:var(--round);background:var(--sheet);text-align:center;cursor:pointer}
+.sea .choice[aria-pressed=false]{background:none}
+.choice small{display:block;font:var(--note);text-transform:none;letter-spacing:0}
+.choice[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+
+/* a number: on a line, not in a box */
+.number label{display:block;font:var(--note);font-weight:700}
+.number div{display:grid;grid-template-columns:var(--press) 1fr var(--press);border-bottom:var(--edge) solid var(--ink)}
+.number button,.number input{height:var(--press);padding:0;border:0;border-radius:0;background:none;font:var(--heading);text-align:center;width:100%}
+.number button{cursor:pointer}
+.number :focus-visible{outline-offset:-3px}
+
+/* a figure to remember */
+.settings,.figures{display:grid;gap:var(--group);align-self:center}
+.figures{text-align:center}
+.figure b{display:block;font:var(--heading)}
+.figure>span{font:var(--note);color:var(--soft);display:block}
+
+.tip{background:var(--wash);border-radius:var(--round);padding:var(--apart) var(--group)}
+
+/* a round of the crown */
+.rounds{row-gap:var(--close);color-scheme:light dark;color:var(--ink)}  /* cotton by day, though the water is dark */
+.round{display:grid;grid-template-columns:var(--group) 2ch 1fr auto;gap:var(--inside);align-items:center;min-height:var(--press);padding-inline:var(--inside);border-radius:var(--round);background:var(--sheet);cursor:pointer}
+.round.dec{background:var(--wash);font-weight:700}
+.round input{width:var(--group);height:var(--group);accent-color:var(--ink)}
+.round:has(:checked){color:var(--soft);text-decoration:line-through}
+
+/* folded away, except the next few */
+@media screen{.rounds:not(.open) .round:not(.next){display:none}}
+.more-rounds.full{text-align:center}
+.more-rounds{min-height:var(--press);padding:0;border:0;background:none;font:var(--note);color:var(--soft);text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* a fault and what to do */
+.faults>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-top:var(--hair) solid var(--line);padding-top:var(--apart)}
+.faults{row-gap:var(--apart)}.faults dt{font-weight:700}.faults dd{grid-column:span 8}
+@media(max-width:720px){.faults>div{row-gap:var(--joined)}.faults dd{grid-column:1/-1}.more{margin-top:calc(var(--joined) - var(--group))}}
+
+/* a drawing: the shapes follow the column, the words stay 14 (--k undoes the scaling) */
+.drawing svg{display:block;width:100%;height:auto}
+.drawing.step svg{max-width:344px}
+.drawing text{font-family:var(--face);font-size:calc(14px*var(--k,1));fill:var(--ink)}
+.drawing .b{font-weight:700}
+.hat{align-self:center}.hat canvas{display:block;width:100%;height:clamp(256px,40vh,344px);touch-action:pan-y;cursor:grab}
+.hat .note{text-align:center}
+@media(max-width:720px){
+  .settings{order:1}.figures{order:2}.figures~.take{order:3}   /* the cap comes right after the choice */
+  .figures{grid-template-columns:repeat(3,1fr);gap:var(--apart) var(--close)}.figures>.note{grid-column:1/-1}
+}
+
+/* the credits, set like the end of a film: what they did, then who */
+.credits{text-align:center}
+.credits h1{color:var(--yellow)}
+.credits dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--close) var(--group);text-align:start}
+.credits dt{text-align:end;color:var(--soft)}.credits dd{font:var(--name)}.credits dd small{display:block;font:var(--note);color:var(--soft)}
+.credits h2{margin:var(--section) 0 var(--apart);color:var(--yellow)}
+.credits p{max-width:36rem;margin-inline:auto}
+
+/* the style guide: a colour, a measure, and the grid made visible */
+.paint{display:grid;grid-template-columns:var(--press) 1fr;gap:var(--inside);align-items:center}
+.paint i{height:var(--press);border-radius:var(--round);border:var(--hair) solid var(--line)}
+.paint code,.measure code{font:var(--note);display:block}.paint small{font:var(--note);color:var(--soft);display:block}
+.measure i{display:block;height:var(--apart);background:var(--ink);margin-bottom:var(--joined)}
+.columns{position:relative}.columns::before{content:"";position:absolute;inset:0 var(--side);z-index:0;
+  background:repeating-linear-gradient(90deg,var(--wash) 0 calc((100% - (var(--columns) - 1)*var(--gutter))/var(--columns)),transparent 0 calc((100% - (var(--columns) - 1)*var(--gutter))/var(--columns) + var(--gutter)))}
+.columns>*{position:relative;background:var(--ink);color:var(--sheet);border-radius:var(--round);padding:var(--inside);text-align:center;font:var(--name)}
+.sample{overflow-wrap:anywhere}

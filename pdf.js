@@ -160,7 +160,7 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
     switch (e.tagName) {
       case 'UL': case 'OL': return list(e, width);
       case 'H2': return heading(e, width);
-      case 'H3': case 'H4': case 'DT': return text(e, width, 'sub');
+      case 'H3': case 'DT': return text(e, width, 'sub');
       case 'P': case 'DD': return e.classList.contains('note') ? text(e, width, 'note', { colour: COLOUR.soft }) : text(e, width);
       default: return inside(e, width);
     }

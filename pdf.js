@@ -9,7 +9,7 @@ const COLOUR = { sea: '#cfeaf0', ink: '#10263a', soft: '#29475b', line: '#c9d3da
 // face, weight, size, lead
 const STYLE = {
   title: ['Barlow', 'bold', 40, 42], heading: ['Barlow', 'bold', 22, 24], name: ['Barlow', 'bold', 14, 18],
-  sub: ['Familjen', 'bold', 12.5, 17], text: ['Familjen', 'normal', 10.5, 15.5], note: ['Familjen', 'normal', 8.5, 12],
+  sub: ['Familjen', 'bold', 12, 16], text: ['Familjen', 'normal', 10, 14], note: ['Familjen', 'normal', 8.5, 12],
 };
 const FONTS = [['familjen-400', 'Familjen', 'normal'], ['familjen-700', 'Familjen', 'bold'], ['barlow-700', 'Barlow', 'bold']];
 const ADDRESS = (location.host + location.pathname).replace(/\/(index\.html)?$/, '');

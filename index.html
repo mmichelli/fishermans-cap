@@ -1,67 +1,292 @@
 <!DOCTYPE html>
-<html lang="sv"><head><meta charset="utf-8">
-<title>Röd fiskarmössa</title>
-<meta name="description" content="Stickmönster på en röd, ribbad fiskarmössa. Skriv in omkrets och höjd, så räknas maskor, markörer och varje varv i toppen ut.">
+<html lang="en"><head><meta charset="utf-8">
+<title>Red fisherman's cap</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<meta name="description" content="A knitting pattern for a red ribbed fisherman's cap, sized to your head. Stickmönster på en röd, ribbad fiskarmössa, efter dina mått.">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Language: the link (?lang=sv), then what was chosen last, then the browser. Set before anything is drawn.
+{
+  const asked = new URLSearchParams(location.search).get('lang');
+  let saved; try { saved = localStorage.getItem('fiskarmossa-lang') } catch (e) {}
+  const known = l => l === 'sv' || l === 'en';
+  document.documentElement.lang = known(asked) ? asked : known(saved) ? saved : /^sv/i.test(navigator.language) ? 'sv' : 'en';
+}
+</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#79c0d2,#0d2c3b);--ink:light-dark(#10263a,#eef6f4);--panel:light-dark(#ffffff,#143b4d);--soft:light-dark(#f8dfda,#5a2a2b);--red:light-dark(#b3261e,#ff8a7d);--line:light-dark(#10263a33,#eef6f433)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(fonts/familjen-grotesk.woff2) format("woff2")}
+
+/* 1. The values, named by what they are for. The rest of the page uses these. */
+:root{
+  color-scheme:light dark;
+
+  /* Type: five sizes. A lead is always a multiple of four. */
+  --face:"Familjen Grotesk",system-ui,sans-serif;
+  --title:700 3rem/3.25rem var(--face);       /* 48/52: the page */
+  --heading:700 1.75rem/2rem var(--face);     /* 28/32: a step, a number to remember */
+  --sub:700 1.25rem/1.5rem var(--face);       /* 20/24: inside a step, a size being set */
+  --text:400 1.0625rem/1.75rem var(--face);   /* 17/28: what is read */
+  --name:700 1.0625rem/1.5rem var(--face);    /* 17/24: what is pressed */
+  --note:400 .875rem/1.25rem var(--face);     /* 14/20: what goes with it, and all text in drawings */
+
+  /* Space: how far apart things are says how much they have to do with each other. */
+  --joined:4px; --close:8px; --inside:12px; --apart:16px; --group:24px; --part:32px; --section:48px;
+
+  /* The grid: twelve columns, four on a phone. */
+  --columns:12; --gutter:24px; --side:32px; --page:1080px;
+
+  /* Shape. */
+  --round:4px; --press:48px; --edge:2px; --hair:1px;
+
+  /* Colour, by what it is for. Red is yarn, and nothing else. */
+  --sea-0:#9ad3df; --sea-1:#88c9d8; --sea-2:#7cc2d3; --sea-3:#73bbce; --sea-4:#5eaac1;  /* a dive: each band of sea starts where the last one ended */
+  --sheet:#f8f6ef;                            /* undyed cotton */
+  --thread:var(--brass);                           /* topstitching, where two pieces meet */
+  --ink:#10263a; --soft:#29475b;              /* what is read, and what goes with it */
+  --line:#c9d3da;                             /* a hairline */
+  --wash:#f8dfda;                             /* look here: a tip, a round that decreases */
+  --yarn:#b3261e; --yarn-shade:#7d1712; --yarn-light:#d9857e; --on-yarn:#ffffff;
+  --brass:#c67a36; --brass-shade:#8a4f20; --brass-light:#e2ab5c; --glass:#12394a;  /* the diver's helmet */
+  --deep:#123f54;                             /* the bottom, where the diver stands */
+}
+@media(prefers-color-scheme:dark){:root{
+  --sea-0:#113747; --sea-1:#0f3040; --sea-2:#0d2b39; --sea-3:#0b2633; --sea-4:#09202c; --deep:#061823;
+  --sheet:#173f51; --ink:#eef6f4; --soft:#a9c3cc; --line:#355a6b; --wash:#5a2a2b;
+  --yarn:#ee5a4e; --yarn-shade:#96261f; --yarn-light:#ffb3ab; --on-yarn:#0a1c2b;
+}}
+@media(max-width:720px){:root{--title:700 2.25rem/2.5rem var(--face); --columns:4; --gutter:16px; --side:16px; --section:32px}}
+
+/* 2. The ground everything stands on. */
 *{box-sizing:border-box;min-width:0}
-a{color:inherit;text-underline-offset:3px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.08;margin:0;letter-spacing:-.02em}h1{font-size:clamp(36px,6vw,52px)}h2{font-size:30px;margin-bottom:14px}h3{font-size:20px;margin-bottom:6px}
-p{margin:0 0 12px;max-width:62ch}ol,ul{margin:0 0 12px;padding-left:22px}li{margin-bottom:6px}svg{display:block;width:100%}svg text{font-family:inherit}
-.w{max-width:1080px;margin:auto;padding:36px max(16px,4vw)}.panel{background:var(--panel)}
-.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:center}
-button,input{font:inherit;color:inherit;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel);min-height:48px}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.tip{background:var(--soft);border-radius:10px;padding:16px 18px;margin-top:18px}.tip>:last-child{margin-bottom:0}
-@media(max-width:640px){.g{grid-template-columns:minmax(0,1fr)}.w{padding-block:28px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sea-0);color:var(--ink);font:var(--text)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+h1{font:var(--title);letter-spacing:-.025em}h2{font:var(--heading);letter-spacing:-.02em}h3{font:var(--sub);letter-spacing:-.01em}
+ul,ol{padding-left:var(--group)}li+li{margin-top:var(--joined)}
+a{color:inherit;text-underline-offset:3px}
+button,input{font:var(--name);color:inherit;margin:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main [lang=sv],main [lang=en]{display:none}
+html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
+
+/* 3. The grid. */
+.band{position:relative;padding-block:calc(var(--section) + var(--close)) var(--section)}
+.surface{background:linear-gradient(var(--sea-0),var(--sea-1));padding-bottom:var(--section)}
+.sea-1{background:linear-gradient(var(--sea-1),var(--sea-2))}.sea-2{background:linear-gradient(var(--sea-2),var(--sea-3))}.sea-3{background:linear-gradient(var(--sea-3),var(--sea-4))}
+.sheet{background:var(--sheet)}
+/* down here it is dark in both modes */
+.deep{background:var(--deep);color:var(--ink);--ink:#eef6f4;--soft:#a9c3cc;--yarn:#ee5a4e;--yarn-shade:#96261f}
+/* the seam: two rows of topstitching */
+.band::before{content:"";position:absolute;inset:var(--close) 0 auto;height:7px;
+  --row:repeating-linear-gradient(90deg,var(--thread) 0 9px,transparent 9px 14px);
+  background:var(--row) top/100% 1.5px no-repeat,var(--row) bottom/100% 1.5px no-repeat}
+.grid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:var(--group) var(--gutter);align-items:start;max-width:calc(var(--page) + 2*var(--side));margin-inline:auto;padding-inline:var(--side)}
+.full,.wide{grid-column:1/-1}.wide{max-width:calc(200%/3 - var(--gutter)/3)}.half{grid-column:span 6}.third{grid-column:span 4}
+.inner{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--group) var(--gutter)}
+.inner>*{grid-column:1/-1}.inner>.i3{grid-column:span 3}.inner>.i2{grid-column:span 2}
+@media(max-width:720px){
+  .half,.third{grid-column:1/-1}.wide{max-width:none}
+  .inner{grid-template-columns:repeat(4,minmax(0,1fr))}.inner>.i3{grid-column:span 2}.inner>.i2{grid-column:1/-1}
+}
+
+/* 4. The parts. */
+.flow>*+*,.flow>[lang]>*+*{margin-top:var(--apart)}
+.flow>[lang]{margin-top:0}.flow>[lang]~:not([lang]){margin-top:var(--apart)}
+.note{font:var(--note);color:var(--soft)}
+
+/* a step's number, on a tag */
+.numbered{display:grid;grid-template-columns:auto 1fr;gap:var(--inside);align-items:start}
+.tag{min-width:var(--part);height:var(--part);border-radius:var(--round);background:var(--ink);color:var(--sheet);font:var(--sub);line-height:var(--part);text-align:center}
+
+/* a patch, sewn on: the tip, and the choice that is made */
+.tip,.choice{position:relative}
+.tip::after,.choice[aria-pressed=true]::after{content:"";position:absolute;inset:var(--joined);border:1.5px dashed var(--thread);border-radius:2px;pointer-events:none}
+
+/* which language */
+.langs{display:flex;justify-content:flex-end;gap:var(--group)}
+.langs button{min-height:var(--press);padding:0;border:0;background:none;font:var(--note);color:var(--soft);cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:var(--edge);text-underline-offset:6px}
+
+/* a choice: one of a few */
+.choice{display:block;width:100%;min-height:calc(var(--press) + var(--apart));padding:var(--close);border:var(--edge) solid var(--ink);border-radius:var(--round);background:var(--sheet);text-align:center;cursor:pointer}
+.choice small{display:block;font:var(--note)}
+.choice[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+
+/* a number: on a line, not in a box */
+.number label{display:block;font:var(--note);font-weight:700}
+.number div{display:grid;grid-template-columns:var(--press) 1fr var(--press);border-bottom:var(--edge) solid var(--ink)}
+.number button,.number input{height:var(--press);padding:0;border:0;border-radius:0;background:none;font:var(--sub);text-align:center;width:100%}
+.number button{cursor:pointer}
+.number :focus-visible{outline-offset:-3px}
+
+/* a figure to remember */
+.figure b{display:block;font:var(--heading)}
+.figure>span{font:var(--note);color:var(--soft);display:block}
+
+.tip{background:var(--wash);border-radius:var(--round);padding:var(--apart) var(--group)}
+
+/* a round of the crown */
+.rounds{row-gap:var(--close)}
+.round{display:grid;grid-template-columns:var(--group) 2ch 1fr auto;gap:var(--inside);align-items:center;min-height:var(--press);padding-inline:var(--inside);border-radius:var(--round);background:var(--sheet);cursor:pointer}
+.round.dec{background:var(--wash);font-weight:700}
+.round input{width:var(--group);height:var(--group);accent-color:var(--ink)}
+.round:has(:checked){color:var(--soft);text-decoration:line-through}
+
+/* a fault and what to do */
+.faults>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-top:var(--hair) solid var(--line);padding-top:var(--apart)}
+.faults{row-gap:var(--apart)}.faults dt{font-weight:700}.faults dd{grid-column:span 8}
+@media(max-width:720px){.faults>div{row-gap:var(--joined)}.faults dd{grid-column:1/-1}.more{margin-top:calc(var(--joined) - var(--group))}}
+
+/* a drawing: the shapes follow the column, the words stay 14 (--k undoes the scaling) */
+.drawing svg{display:block;width:100%;height:auto}
+.drawing.step svg{max-width:344px}
+.drawing text{font-family:var(--face);font-size:calc(14px*var(--k,1));fill:var(--ink)}
+.drawing .b{font-weight:700}
+.hat canvas{display:block;width:100%;height:clamp(256px,42vh,400px);touch-action:pan-y;cursor:grab}
+.hat .note{text-align:center}
+@media(max-width:720px){
+  .hat{order:-1}
+  .figure{display:grid;grid-template-columns:subgrid;align-items:baseline;border-top:var(--hair) solid var(--ink);padding-top:var(--close)}
+  .figure>*{grid-column:span 2}
+  .figures{row-gap:var(--close)}
+}
 </style></head><body>
-<style>
-#hat{width:100%;height:clamp(250px,42vh,400px);display:block;touch-action:pan-y;cursor:grab}
-.in{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 6px}.in label{font-weight:700;display:block;margin-bottom:4px}
-.s{display:grid;grid-template-columns:44px 1fr 44px}.s input{text-align:center;font-size:22px;font-weight:700;border-radius:0;border-inline:0;width:100%;padding:0}.s button:first-child{border-radius:8px 0 0 8px}.s button:last-child{border-radius:0 8px 8px 0}.s button{font-size:22px}
-.ty{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.ty button{padding:9px 6px;font-size:15px;line-height:1.3}.ty b{display:block;font-size:18px}.ty button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
-#msg{font-size:15px;min-height:1.5em}
-.k{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 0}.k div{border-top:2px solid var(--ink);padding-top:8px;font-size:15px;line-height:1.3}.k b{display:block;font-size:30px;line-height:1.1}
-</style>
-<main><section class="w g" style="padding-top:20px"><div><canvas id="hat" role="img" aria-label="Mössan sedd snett uppifrån med fyra raka avmaskningslinjer"></canvas><p style="text-align:center;font-size:14px;margin:0 auto">Dra för att vrida</p></div>
-<div><h1>Röd fiskarmössa</h1><p id="lead" style="margin-top:8px"></p>
-<div class="ty" role="group" aria-label="Välj stil"><button data-t="0"><b>Arbetsmössa</b>kort, djupt uppvik</button><button data-t="1"><b>Filmmössa</b>hög, smalt uppvik</button></div>
-<div class="in"><div><label for="c">Omkrets, cm</label><div class="s"><button data-f="c" data-d="-1" aria-label="Minska omkretsen">−</button><input id="c" inputmode="decimal"><button data-f="c" data-d="1" aria-label="Öka omkretsen">+</button></div></div>
-<div><label for="h">Höjd, cm</label><div class="s"><button data-f="h" data-d="-1" aria-label="Minska höjden">−</button><input id="h" inputmode="decimal"><button data-f="h" data-d="1" aria-label="Öka höjden">+</button></div></div></div>
-<p id="msg" aria-live="polite"></p>
-<div class="k"><div><b data-o="N"></b>maskor att lägga upp</div><div><b data-o="startcm"></b>rak resår före toppen</div><div><b data-o="cuffcm"></b>uppvik</div></div></div></section>
-<section class="panel"><div class="w"><h2>Det här behövs</h2><div class="g" style="align-items:start"><ul><li>Isager Tvinni, färg 32, cirka <span data-o="yarn"></span>. Sticka med <b>dubbel tråd</b> hela vägen.</li><li>Rundsticka 3&nbsp;mm, 40&nbsp;cm, och strumpstickor 3&nbsp;mm</li></ul><ul><li>1 vanlig markör och 4 låsbara markörer</li><li>Måttband, våg och stoppnål</li></ul></div><p id="skein" style="margin:0"></p></div></section>
-<style>.gs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}.gs button{padding:12px 6px;line-height:1.3;font-size:15px}.gs b{display:block;font-size:20px}.gs button[aria-pressed=true]{background:var(--ink);color:var(--panel)}</style>
-<section class="w"><h2>1. Provlappen avgör storleken</h2><div class="g"><div><p>Lägg upp 40 maskor med dubbel tråd på 3 mm. Sticka 1 rät, 1 avig i 10 cm. Handtvätta svalt och låt plantorka.</p><p>Lägg lappen platt <b>utan att töja</b>. Räkna de räta raderna på 10 cm och multiplicera med 2, eftersom de aviga gömmer sig emellan.</p></div><div><svg viewBox="0 0 370 224" style="width:100%;"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs><rect x="20" y="42" width="330" height="150" rx="4" fill="#7d1712"/><path d="M23.166666666666664 48L29.166666666666664 61L35.166666666666664 48" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23.166666666666664 64L29.166666666666664 77L35.166666666666664 64" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23.166666666666664 80L29.166666666666664 93L35.166666666666664 80" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23.166666666666664 96L29.166666666666664 109L35.166666666666664 96" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23.166666666666664 112L29.166666666666664 125L35.166666666666664 112" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23.166666666666664 128L29.166666666666664 141L35.166666666666664 128" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23.166666666666664 144L29.166666666666664 157L35.166666666666664 144" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23.166666666666664 160L29.166666666666664 173L35.166666666666664 160" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M23.166666666666664 176L29.166666666666664 189L35.166666666666664 176" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 48L47.5 61L53.5 48" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 64L47.5 77L53.5 64" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 80L47.5 93L53.5 80" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 96L47.5 109L53.5 96" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 112L47.5 125L53.5 112" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 128L47.5 141L53.5 128" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 144L47.5 157L53.5 144" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 160L47.5 173L53.5 160" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41.5 176L47.5 189L53.5 176" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 48L65.83333333333333 61L71.83333333333333 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 64L65.83333333333333 77L71.83333333333333 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 80L65.83333333333333 93L71.83333333333333 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 96L65.83333333333333 109L71.83333333333333 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 112L65.83333333333333 125L71.83333333333333 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 128L65.83333333333333 141L71.83333333333333 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 144L65.83333333333333 157L71.83333333333333 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 160L65.83333333333333 173L71.83333333333333 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M59.83333333333333 176L65.83333333333333 189L71.83333333333333 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 48L84.16666666666666 61L90.16666666666666 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 64L84.16666666666666 77L90.16666666666666 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 80L84.16666666666666 93L90.16666666666666 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 96L84.16666666666666 109L90.16666666666666 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 112L84.16666666666666 125L90.16666666666666 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 128L84.16666666666666 141L90.16666666666666 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 144L84.16666666666666 157L90.16666666666666 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 160L84.16666666666666 173L90.16666666666666 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78.16666666666666 176L84.16666666666666 189L90.16666666666666 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 48L102.5 61L108.5 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 64L102.5 77L108.5 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 80L102.5 93L108.5 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 96L102.5 109L108.5 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 112L102.5 125L108.5 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 128L102.5 141L108.5 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 144L102.5 157L108.5 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 160L102.5 173L108.5 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M96.5 176L102.5 189L108.5 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 48L120.83333333333333 61L126.83333333333333 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 64L120.83333333333333 77L126.83333333333333 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 80L120.83333333333333 93L126.83333333333333 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 96L120.83333333333333 109L126.83333333333333 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 112L120.83333333333333 125L126.83333333333333 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 128L120.83333333333333 141L126.83333333333333 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 144L120.83333333333333 157L126.83333333333333 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 160L120.83333333333333 173L126.83333333333333 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M114.83333333333333 176L120.83333333333333 189L126.83333333333333 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 48L139.16666666666666 61L145.16666666666666 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 64L139.16666666666666 77L145.16666666666666 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 80L139.16666666666666 93L145.16666666666666 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 96L139.16666666666666 109L145.16666666666666 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 112L139.16666666666666 125L145.16666666666666 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 128L139.16666666666666 141L145.16666666666666 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 144L139.16666666666666 157L145.16666666666666 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 160L139.16666666666666 173L145.16666666666666 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M133.16666666666666 176L139.16666666666666 189L145.16666666666666 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 48L157.5 61L163.5 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 64L157.5 77L163.5 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 80L157.5 93L163.5 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 96L157.5 109L163.5 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 112L157.5 125L163.5 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 128L157.5 141L163.5 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 144L157.5 157L163.5 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 160L157.5 173L163.5 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M151.5 176L157.5 189L163.5 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 48L175.83333333333331 61L181.83333333333331 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 64L175.83333333333331 77L181.83333333333331 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 80L175.83333333333331 93L181.83333333333331 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 96L175.83333333333331 109L181.83333333333331 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 112L175.83333333333331 125L181.83333333333331 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 128L175.83333333333331 141L181.83333333333331 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 144L175.83333333333331 157L181.83333333333331 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 160L175.83333333333331 173L181.83333333333331 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M169.83333333333331 176L175.83333333333331 189L181.83333333333331 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 48L194.16666666666666 61L200.16666666666666 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 64L194.16666666666666 77L200.16666666666666 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 80L194.16666666666666 93L200.16666666666666 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 96L194.16666666666666 109L200.16666666666666 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 112L194.16666666666666 125L200.16666666666666 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 128L194.16666666666666 141L200.16666666666666 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 144L194.16666666666666 157L200.16666666666666 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 160L194.16666666666666 173L200.16666666666666 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M188.16666666666666 176L194.16666666666666 189L200.16666666666666 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 48L212.5 61L218.5 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 64L212.5 77L218.5 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 80L212.5 93L218.5 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 96L212.5 109L218.5 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 112L212.5 125L218.5 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 128L212.5 141L218.5 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 144L212.5 157L218.5 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 160L212.5 173L218.5 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M206.5 176L212.5 189L218.5 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 48L230.83333333333331 61L236.83333333333331 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 64L230.83333333333331 77L236.83333333333331 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 80L230.83333333333331 93L236.83333333333331 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 96L230.83333333333331 109L236.83333333333331 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 112L230.83333333333331 125L236.83333333333331 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 128L230.83333333333331 141L236.83333333333331 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 144L230.83333333333331 157L236.83333333333331 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 160L230.83333333333331 173L236.83333333333331 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M224.83333333333331 176L230.83333333333331 189L236.83333333333331 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 48L249.16666666666666 61L255.16666666666666 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 64L249.16666666666666 77L255.16666666666666 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 80L249.16666666666666 93L255.16666666666666 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 96L249.16666666666666 109L255.16666666666666 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 112L249.16666666666666 125L255.16666666666666 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 128L249.16666666666666 141L255.16666666666666 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 144L249.16666666666666 157L255.16666666666666 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 160L249.16666666666666 173L255.16666666666666 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M243.16666666666666 176L249.16666666666666 189L255.16666666666666 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 48L267.5 61L273.5 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 64L267.5 77L273.5 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 80L267.5 93L273.5 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 96L267.5 109L273.5 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 112L267.5 125L273.5 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 128L267.5 141L273.5 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 144L267.5 157L273.5 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 160L267.5 173L273.5 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M261.5 176L267.5 189L273.5 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 48L285.8333333333333 61L291.8333333333333 48" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 64L285.8333333333333 77L291.8333333333333 64" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 80L285.8333333333333 93L291.8333333333333 80" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 96L285.8333333333333 109L291.8333333333333 96" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 112L285.8333333333333 125L291.8333333333333 112" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 128L285.8333333333333 141L291.8333333333333 128" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 144L285.8333333333333 157L291.8333333333333 144" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 160L285.8333333333333 173L291.8333333333333 160" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M279.8333333333333 176L285.8333333333333 189L291.8333333333333 176" fill="none" stroke="#b3261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 48L304.16666666666663 61L310.16666666666663 48" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 64L304.16666666666663 77L310.16666666666663 64" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 80L304.16666666666663 93L310.16666666666663 80" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 96L304.16666666666663 109L310.16666666666663 96" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 112L304.16666666666663 125L310.16666666666663 112" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 128L304.16666666666663 141L310.16666666666663 128" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 144L304.16666666666663 157L310.16666666666663 144" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 160L304.16666666666663 173L310.16666666666663 160" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M298.16666666666663 176L304.16666666666663 189L310.16666666666663 176" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 48L322.5 61L328.5 48" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 64L322.5 77L328.5 64" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 80L322.5 93L328.5 80" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 96L322.5 109L328.5 96" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 112L322.5 125L328.5 112" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 128L322.5 141L328.5 128" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 144L322.5 157L328.5 144" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 160L322.5 173L328.5 160" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M316.5 176L322.5 189L328.5 176" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 48L340.8333333333333 61L346.8333333333333 48" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 64L340.8333333333333 77L346.8333333333333 64" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 80L340.8333333333333 93L346.8333333333333 80" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 96L340.8333333333333 109L346.8333333333333 96" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 112L340.8333333333333 125L346.8333333333333 112" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 128L340.8333333333333 141L346.8333333333333 128" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 144L340.8333333333333 157L346.8333333333333 144" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 160L340.8333333333333 173L346.8333333333333 160" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M334.8333333333333 176L340.8333333333333 189L346.8333333333333 176" fill="none" stroke="#94463f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><line x1="56.7" y1="30.0" x2="295.0" y2="30.0" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#a)" marker-start="url(#a)"/><text x="175.8" y="22.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="var(--ink)">10 cm, utan att töja</text><line x1="56.7" y1="34.0" x2="56.7" y2="200.0" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="295.0" y1="34.0" x2="295.0" y2="200.0" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="175.8" y="216.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="var(--ink)">13 räta rader × 2 = 26 maskor</text></svg></div></div>
-<h3 style="margin-top:20px">Tryck på det du räknade till</h3><div class="gs" id="gs"></div><p style="margin-top:12px">Färre än 26: byt till tunnare stickor. Fler än 33: byt till grövre. Gör sedan en ny lapp.</p></section>
-<section class="panel"><div class="w"><h2>2. Resåren</h2><div class="g"><div><ol><li>Lägg upp <b><span data-o="N"></span> maskor</b> löst med dubbel tråd.</li><li>Sätt ihop till en ring utan att vrida varvet. Sätt en markör vid varvets början.</li><li>Sticka 1 rät, 1 avig runt, tills arbetet mäter <b data-o="startcm"></b>.</li></ol><p>Toppen lägger till cirka <span data-o="crowncm"></span>. När <span data-o="cuffcm"></span> viks upp blir mössan cirka <span data-o="hcm"></span> hög.</p></div><div id="fold"></div></div>
-<div class="tip"><h3>Stanna och prova innan du minskar</h3><ul><li>Vik upp <span data-o="cuffcm"></span> och prova. Når huvudet nästan upp till stickorna, sticka 1–2 cm till. Är det mycket luft ovanför, repa lite.</li><li>Väg garnet. Spara minst 20 g till toppen.</li></ul></div></div></section>
-<section class="w"><h2>3. Markera de 4 linjerna</h2><div class="g"><div id="ring"></div><div><p>Sätt en låsbar markör <b>i själva maskan</b>, inte mellan två maskor: maska <b data-o="marks"></b>.</p><p>Alla fyra ska vara <b>räta</b>. Är någon avig, räkna om från varvets början.</p><p>Varvet börjar mellan två linjer, så du slipper minska precis där varven möts.</p></div></div></section>
-<style>.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:8px 0}@media(max-width:640px){.st{grid-template-columns:minmax(0,1fr)}.st svg{max-width:320px;margin:auto}}</style>
-<section class="panel"><div class="w"><h2>4. Minska rakt, utan virvel</h2><p>Sticka till <b>1 maska före</b> den markerade. De tre maskorna är 1 (före), 2 (markerad) och 3 (efter).</p>
-<div class="st"><div><svg viewBox="0 0 240 140" style="width:100%;"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs><path d="M5 57H156L172 62L156 67H5z" fill="#c9cdd6" stroke="var(--ink)" stroke-width="1.2"/><path d="M49 106L49 62A11 13 0 0 1 71 62L71 106" fill="none" stroke="#d9857e" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="122" r="11" fill="#d9857e"/><text x="60.0" y="127.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="#fff">3</text><path d="M89 106L89 62A11 13 0 0 1 111 62L111 106" fill="none" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="122" r="11" fill="#b3261e"/><text x="100.0" y="127.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="#fff">2</text><path d="M129 106L129 62A11 13 0 0 1 151 62L151 106" fill="none" stroke="#d9857e" stroke-width="7" stroke-linecap="round"/><circle cx="140" cy="122" r="11" fill="#d9857e"/><text x="140.0" y="127.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="#fff">1</text><path d="M235 57H202L186 62L202 67H235z" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/><path d="M100 34Q125 6 196 40" fill="none" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#a)"/></svg><p><b>Lyft 1 och 2 tillsammans</b> till höger sticka, som om du skulle sticka dem räta ihop.</p></div><div><svg viewBox="0 0 240 140" style="width:100%;"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs><path d="M5 57H46L62 62L46 67H5z" fill="#c9cdd6" stroke="var(--ink)" stroke-width="1.2"/><path d="M235 57H96L80 62L96 67H235z" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/><path d="M101 106L101 62A11 13 0 0 1 123 62L123 106" fill="none" stroke="#d9857e" stroke-width="7" stroke-linecap="round"/><circle cx="112" cy="122" r="11" fill="#d9857e"/><text x="112.0" y="127.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="#fff">3</text><path d="M144 106L144 62A11 13 0 0 1 166 62L166 106" fill="none" stroke="#d9857e" stroke-width="7" stroke-linecap="round"/><circle cx="155" cy="122" r="11" fill="#d9857e"/><text x="155.0" y="127.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="#fff">1</text><path d="M184 106L184 62A11 13 0 0 1 206 62L206 106" fill="none" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/><circle cx="195" cy="122" r="11" fill="#b3261e"/><text x="195.0" y="127.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="#fff">2</text><text x="112.0" y="30.0" text-anchor="middle" font-size="14.6" font-weight="700" fill="var(--ink)">ny rät</text><text x="175.0" y="30.0" text-anchor="middle" font-size="14.6" font-weight="700" fill="var(--ink)">lyfta</text></svg><p><b>Sticka 3 rät.</b></p></div><div><svg viewBox="0 0 240 140" style="width:100%;"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs><path d="M5 57H46L62 62L46 67H5z" fill="#c9cdd6" stroke="var(--ink)" stroke-width="1.2"/><path d="M235 57H96L80 62L96 67H235z" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/><path d="M119 106L119 62A11 13 0 0 1 141 62L141 106" fill="none" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/><circle cx="130" cy="122" r="11" fill="#b3261e"/><text x="130.0" y="127.0" text-anchor="middle" font-size="15.7" font-weight="700" fill="#fff">2</text><path d="M205 34Q165 4 122 34" fill="none" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#a)"/><text x="156" y="118.0" text-anchor="start" font-size="13.4" font-weight="400" fill="var(--ink)">1 och 3 ligger</text><text x="156.0" y="133.0" text-anchor="start" font-size="13.4" font-weight="400" fill="var(--ink)">bakom</text></svg><p><b>Dra 1 och 2 över</b> den nya maskan. Den markerade ligger kvar överst, i mitten.</p></div></div>
-<p>Gör likadant vid alla 4 markörerna. Då försvinner 8 maskor per varv. Flytta upp markören till den nya maskan varje gång.</p>
-<div class="g"><div id="chart"></div><div><h3>Det ska se ut så här</h3><p>Maskorna intill linjen är räta efter vartannat minskningsvarv. Då syns 3 räta bredvid varandra. Det är inte fel.</p><p>Den markerade maskan stickas alltid rät.</p></div></div></div></section>
-<style>#rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 16px;margin-top:16px}#rows label{display:grid;grid-template-columns:26px 2em 1fr auto;gap:8px;align-items:center;min-height:46px;padding:0 12px;border-radius:8px;background:var(--panel);cursor:pointer}#rows .d{background:var(--soft);font-weight:700}#rows input{width:22px;height:22px;min-height:0;accent-color:var(--red)}#rows label:has(:checked){opacity:.6;text-decoration:line-through}</style>
-<section class="w"><h2>5. Toppen, varv för varv</h2><p><b>Minska</b> är den raka minskningen från steg 4, vid alla 4 markörerna. <b>Rakt</b> är att sticka runt som maskorna visar sig. Siffran till höger är antalet maskor efter varvet. Byt till strumpstickor när det blir trångt.</p><p id="prog" style="font-weight:700"></p><div id="rows"></div></section>
-<style>.tb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);margin:0}.tb>*{padding:12px 0;border-top:1.5px solid var(--line);margin:0}.tb dt{font-weight:700;padding-right:16px}</style>
-<section class="panel"><div class="w"><h2>6. Avsluta</h2><ol><li>Ta bort markörerna. Sticka 2 räta tillsammans hela varvet: <b>8 maskor</b> kvar.</li><li>Klipp garnet. Dra båda trådarna genom maskorna, dra åt och fäst på insidan.</li><li>Fäst uppläggningstråden på utsidan av kanten, så att den göms när uppviket viks.</li><li>Handtvätta svalt, forma och låt plantorka. Varmt vatten eller gnuggning kan filta ullen.</li></ol>
-<h2 style="margin-top:32px">Om något inte stämmer</h2><dl class="tb"><dt>Fel antal maskor</dt><dd>Räkna mellan markörerna. Det ska vara lika många mellan alla fyra. Den del som har fler har en missad minskning intill sig.</dd><dt>Linjen lutar</dt><dd>Den markerade maskan låg inte i mitten. Repa till det senaste raka stället och kontrollera att den är nummer 2 av de tre.</dd><dt>Bara en tråd följde med</dt><dd>Lyft upp den tappade tråden direkt. De två trådarna räknas alltid som en maska.</dd><dt>Garnet tar slut</dt><dd>Repa upp provlappen och använd det garnet. Eller vik upp 1–2 cm mindre och börja minska lika mycket tidigare.</dd></dl>
-<div class="tip"><p>Maskantalen kontrollräknas varv för varv när du ändrar måtten. Mönstret är däremot inte provstickat, så lita på provlappen och provningen före allt annat.</p></div></div></section>
-<section class="w"><h2>Dykarnas röda mössa</h2><div class="g"><div><svg viewBox="0 0 320 300" role="img" aria-label="Dykarhjälm av koppar bredvid en röd stickad mössa"><path d="M0 262H320" stroke="var(--ink)" stroke-width="3"/>
-<path d="M22 262Q24 214 66 204H154Q196 214 198 262z" fill="#a8622a"/><path d="M110 204H154Q196 214 198 262H130z" fill="#7f451a"/>
-<g fill="#e9bd72"><circle cx="46" cy="243" r="6"/><circle cx="82" cy="248" r="6"/><circle cx="138" cy="248" r="6"/><circle cx="174" cy="243" r="6"/></g>
-<rect x="54" y="188" width="112" height="20" rx="5" fill="#d69a4c"/><path d="M42 134A68 70 0 0 1 178 134Q178 172 160 190H60Q42 172 42 134z" fill="#c67a36"/><path d="M126 66A68 70 0 0 1 178 134Q178 172 160 190H128Q160 130 126 66z" fill="#96551f"/>
-<circle cx="104" cy="136" r="38" fill="#e2ab5c"/><circle cx="104" cy="136" r="27" fill="#12394a"/><path d="M88 128Q93 115 106 114" fill="none" stroke="#9fd4df" stroke-width="5" stroke-linecap="round"/><path d="M92 110V162M104 109V163M116 110V162" stroke="#e2ab5c" stroke-width="3.5"/>
-<ellipse cx="167" cy="132" rx="10" ry="21" fill="#e2ab5c"/><ellipse cx="168" cy="132" rx="6" ry="14" fill="#12394a"/><rect x="96" y="50" width="28" height="17" rx="4" fill="#d69a4c"/>
-<path d="M218 226Q216 158 260 156Q304 158 302 226z" fill="#b3261e"/><path d="M232 226Q232 176 256 157M246 226Q248 180 259 157M260 226V157M274 226Q272 180 261 157M288 226Q288 176 264 157" fill="none" stroke="#76150f" stroke-width="3"/><rect x="211" y="222" width="98" height="40" rx="5" fill="#b3261e"/><path d="M223 226V258M235 226V258M247 226V258M260 226V258M273 226V258M285 226V258M297 226V258" stroke="#76150f" stroke-width="3"/></svg></div><div><p><b>Först kom hjälmdykarna.</b> Under kopparhjälmen höll en stickad mössa huvudet varmt och håret borta från ögon och ventil. En dykhandbok från 1935 rekommenderar någon form av mössa vid långa stopp.</p><p><b>Varför röd?</b> En vanlig förklaring är säkerhet. Dykaren satt tungt klädd på däck och behövde synas för den som körde kranen. Det finns andra berättelser, bland annat om fångar i Toulon, men ursprunget är inte säkert belagt.</p></div></div>
-<div class="g" style="margin-top:20px;align-items:start"><div><p><b>Sedan Cousteau.</b> Jacques Cousteau och besättningen på <i>Calypso</i> gjorde mössan känd i tv. Han uppfann den inte, utan bar den som en hyllning till hjälmdykarna.</p></div><div><p><b>Och så filmen.</b> <i>The Life Aquatic with Steve Zissou</i> (2004) av Wes Anderson leker med Cousteau. Där är mössan högre, med smalt uppvik. Kostymören Milena Canonero tog över den röda mössan och de ljusblå kläderna.</p></div></div>
-<p><b>Hur äkta är den här?</b> Formen är en klassisk arbetsmössa. De tidiga dykarmössorna var i stället en stickad tub, sydd i båda ändar och vikt in i sig själv till dubbla lager. De fyra raka linjerna är vårt eget val.</p>
-<p style="font-size:15px;margin:8px 0 0">Källor: <a href="https://nektonix.com/2020/09/01/the-red-beanie/">Nektonix</a>, <a href="https://submersiblewrist.substack.com/p/why-do-divers-wear-red-beanies">Submersible Wrist</a>, <a href="https://www.tourneurgoods.com/blogs/wear-in/the-scaphandriers-red-beanie">Tourneur Goods</a>, <a href="https://sites.courtauld.ac.uk/documentingfashion/2021/01/26/the-suggestive-power-of-colour-in-milena-canoneros-costume-design">Courtauld</a>, <a href="https://www.historicaldivingsociety.com.au/articles/why-divers-wear-red-caps/">Historical Diving Society</a>, <a href="https://bamfstyle.com/2021/06/11/steve-zissou/">BAMF Style</a></p></section></main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs></svg>
+
+<header class="grid"><div class="full langs" role="group" aria-label="Språk / Language"><button data-lang="sv" lang="sv">Svenska</button><button data-lang="en" lang="en">English</button></div></header>
+
+<main>
+<section class="surface"><div class="grid">
+  <div class="half inner">
+    <div class="flow"><h1><span lang="sv">Röd fiskarmössa</span><span lang="en">Red fisherman's cap</span></h1><p id="lead"></p></div>
+    <button class="choice i3" data-t="0"><span lang="sv">Arbetsmössa<small>kort, djupt uppvik</small></span><span lang="en">Work cap<small>short, deep cuff</small></span></button>
+    <button class="choice i3" data-t="1"><span lang="sv">Filmmössa<small>hög, smalt uppvik</small></span><span lang="en">Film cap<small>tall, narrow cuff</small></span></button>
+    <div class="number i3"><label for="c"><span lang="sv">Omkrets, cm</span><span lang="en">Head size, cm</span></label><div><button data-f="c" data-d="-1">−</button><input id="c" inputmode="decimal" autocomplete="off" aria-describedby="msg"><button data-f="c" data-d="1">+</button></div></div>
+    <div class="number i3"><label for="h"><span lang="sv">Höjd, cm</span><span lang="en">Height, cm</span></label><div><button data-f="h" data-d="-1">−</button><input id="h" inputmode="decimal" autocomplete="off" aria-describedby="msg"><button data-f="h" data-d="1">+</button></div></div>
+    <p id="msg" class="note" aria-live="polite"></p>
+    <div class="inner figures">
+      <div class="figure i2"><b data-o="N"></b><span><span lang="sv">maskor att lägga upp</span><span lang="en">stitches to cast on</span></span></div>
+      <div class="figure i2"><b data-o="startcm"></b><span><span lang="sv">rak resår före toppen</span><span lang="en">straight rib before the crown</span></span></div>
+      <div class="figure i2"><b data-o="cuffcm"></b><span><span lang="sv">uppvik</span><span lang="en">cuff</span></span></div>
+    </div>
+  </div>
+  <div class="half hat"><canvas id="hat" role="img"></canvas><p class="note"><span lang="sv">Dra för att vrida</span><span lang="en">Drag to turn</span></p></div>
+</div></section>
+
+<section class="band sheet"><div class="grid">
+  <h2 class="full"><span lang="sv">Det här behövs</span><span lang="en">What you need</span></h2>
+  <div class="half">
+    <ul lang="sv"><li>Isager Tvinni, färg 32, cirka <span data-o="yarn"></span>. Sticka med <b>dubbel tråd</b> hela vägen.</li><li>Rundsticka 3&nbsp;mm, 40&nbsp;cm, och strumpstickor 3&nbsp;mm</li></ul>
+    <ul lang="en"><li>Isager Tvinni, colour 32, about <span data-o="yarn"></span>. Knit with the yarn <b>held double</b> all the way.</li><li>3&nbsp;mm (US&nbsp;2½) circular needle, 40&nbsp;cm, and 3&nbsp;mm double-pointed needles</li></ul>
+  </div>
+  <div class="half more">
+    <ul lang="sv"><li>1 vanlig markör och 4 låsbara markörer</li><li>Måttband, våg och stoppnål</li></ul>
+    <ul lang="en"><li>1 ordinary stitch marker and 4 locking markers</li><li>Tape measure, scales and a darning needle</li></ul>
+  </div>
+  <p id="skein" class="full"></p>
+</div></section>
+
+<section class="band sea-1"><div class="grid">
+  <h2 class="full numbered"><span class="tag">1</span><span><span lang="sv">Provlappen avgör storleken</span><span lang="en">The swatch decides the size</span></span></h2>
+  <div class="half flow">
+    <div lang="sv"><p>Lägg upp 40 maskor med dubbel tråd på 3 mm. Sticka 1 rät, 1 avig i 10 cm. Handtvätta svalt och låt plantorka.</p><p>Lägg lappen platt <b>utan att töja</b>. Räkna de räta raderna på 10 cm och multiplicera med 2, eftersom de aviga gömmer sig emellan.</p></div>
+    <div lang="en"><p>Cast on 40 stitches with the yarn held double on 3&nbsp;mm needles. Work knit 1, purl 1 for 10 cm. Hand wash cool and dry flat.</p><p>Lay the swatch flat <b>without stretching it</b>. Count the knit columns across 10 cm and multiply by 2, because the purls hide in between.</p></div>
+  </div>
+  <div class="half drawing" id="swatch"></div>
+  <h3 class="full"><span lang="sv">Tryck på det du räknade till</span><span lang="en">Tap the number you counted</span></h3>
+  <button class="choice third" data-b="0"></button><button class="choice third" data-b="1"></button><button class="choice third" data-b="2"></button>
+  <p class="wide"><span lang="sv">Färre än 26: byt till tunnare stickor. Fler än 33: byt till grövre. Gör sedan en ny lapp.</span><span lang="en">Fewer than 26: change to thinner needles. More than 33: change to thicker ones. Then make a new swatch.</span></p>
+</div></section>
+
+<section class="band sheet"><div class="grid">
+  <h2 class="full numbered"><span class="tag">2</span><span><span lang="sv">Resåren</span><span lang="en">The rib</span></span></h2>
+  <div class="half flow">
+    <div lang="sv"><ol><li>Lägg upp <b><span data-o="N"></span> maskor</b> löst med dubbel tråd.</li><li>Sätt ihop till en ring utan att vrida varvet. Sätt en markör vid varvets början.</li><li>Sticka 1 rät, 1 avig runt, tills arbetet mäter <b data-o="startcm"></b>.</li></ol><p>Toppen lägger till cirka <span data-o="crowncm"></span>. När <span data-o="cuffcm"></span> viks upp blir mössan cirka <span data-o="hcm"></span> hög.</p></div>
+    <div lang="en"><ol><li>Cast on <b><span data-o="N"></span> stitches</b> loosely with the yarn held double.</li><li>Join in the round without twisting. Place a marker at the start of the round.</li><li>Work knit 1, purl 1 all round until the piece measures <b data-o="startcm"></b>.</li></ol><p>The crown adds about <span data-o="crowncm"></span>. With <span data-o="cuffcm"></span> folded up, the cap ends about <span data-o="hcm"></span> high.</p></div>
+  </div>
+  <div class="half drawing" id="fold"></div>
+  <div class="full tip flow">
+    <div lang="sv"><h3>Stanna och prova innan du minskar</h3><ul><li>Vik upp <span data-o="cuffcm"></span> och prova. Når huvudet nästan upp till stickorna, sticka 1–2 cm till. Är det mycket luft ovanför, repa lite.</li><li>Väg garnet. Spara minst 20 g till toppen.</li></ul></div>
+    <div lang="en"><h3>Stop and try it on before you decrease</h3><ul><li>Fold up <span data-o="cuffcm"></span> and try it on. If your head almost reaches the needles, knit another 1–2 cm. If there is a lot of room above, rip back a little.</li><li>Weigh the yarn. Keep at least 20 g for the crown.</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band sea-2"><div class="grid">
+  <h2 class="full numbered"><span class="tag">3</span><span><span lang="sv">Markera de 4 linjerna</span><span lang="en">Mark the 4 lines</span></span></h2>
+  <div class="half flow">
+    <div lang="sv"><p>Sätt en låsbar markör <b>i själva maskan</b>, inte mellan två maskor: maska <b data-o="marks"></b>.</p><p>Alla fyra ska vara <b>räta</b>. Är någon avig, räkna om från varvets början.</p><p>Varvet börjar mellan två linjer, så du slipper minska precis där varven möts.</p></div>
+    <div lang="en"><p>Put a locking marker <b>in the stitch itself</b>, not between two stitches: stitches <b data-o="marks"></b>.</p><p>All four must be <b>knit</b> stitches. If one is a purl, count again from the start of the round.</p><p>The round starts between two lines, so you never decrease right where the rounds meet.</p></div>
+  </div>
+  <div class="half drawing" id="ring"></div>
+</div></section>
+
+<section class="band sheet"><div class="grid">
+  <h2 class="full numbered"><span class="tag">4</span><span><span lang="sv">Minska rakt, utan virvel</span><span lang="en">Decrease in a straight line, with no swirl</span></span></h2>
+  <p class="wide"><span lang="sv">Sticka till <b>1 maska före</b> den markerade. De tre maskorna är 1 (före), 2 (markerad) och 3 (efter).</span><span lang="en">Knit to <b>1 stitch before</b> the marked one. The three stitches are 1 (before), 2 (marked) and 3 (after).</span></p>
+  <div class="third flow drawing step"><div id="s1"></div><p><span lang="sv"><b>Lyft 1 och 2 tillsammans</b> till höger sticka, som om du skulle sticka dem räta ihop.</span><span lang="en"><b>Slip 1 and 2 together</b> to the right needle, as if to knit them together.</span></p></div>
+  <div class="third flow drawing step"><div id="s2"></div><p><span lang="sv"><b>Sticka 3 rät.</b></span><span lang="en"><b>Knit 3.</b></span></p></div>
+  <div class="third flow drawing step"><div id="s3"></div><p><span lang="sv"><b>Dra 1 och 2 över</b> den nya maskan. Den markerade ligger kvar överst, i mitten.</span><span lang="en"><b>Pass 1 and 2 over</b> the new stitch. The marked one stays on top, in the middle.</span></p></div>
+  <p class="wide"><span lang="sv">Gör likadant vid alla 4 markörerna. Då försvinner 8 maskor per varv. Flytta upp markören till den nya maskan varje gång.</span><span lang="en">Do the same at all 4 markers. That takes away 8 stitches each round. Move the marker up to the new stitch every time.</span></p>
+  <div class="half flow">
+    <div lang="sv"><h3>Det ska se ut så här</h3><p>Maskorna intill linjen är räta efter vartannat minskningsvarv. Då syns 3 räta bredvid varandra. Det är inte fel.</p><p>Den markerade maskan stickas alltid rät.</p></div>
+    <div lang="en"><h3>It should look like this</h3><p>After every other decrease round, the stitches beside the line are knit. You then see 3 knit stitches side by side. That is not a mistake.</p><p>Always knit the marked stitch.</p></div>
+  </div>
+  <div class="half drawing" id="chart"></div>
+</div></section>
+
+<section class="band sea-3"><div class="grid">
+  <h2 class="full numbered"><span class="tag">5</span><span><span lang="sv">Toppen, varv för varv</span><span lang="en">The crown, round by round</span></span></h2>
+  <p class="wide"><span lang="sv"><b>Minska</b> är den raka minskningen från steg 4, vid alla 4 markörerna. <b>Rakt</b> är att sticka runt som maskorna visar sig. Siffran till höger är antalet maskor efter varvet. Byt till strumpstickor när det blir trångt.</span><span lang="en"><b>Decrease</b> is the straight decrease from step 4, at all 4 markers. <b>Plain</b> means knit the knits and purl the purls. The number on the right is how many stitches you have after the round. Change to double-pointed needles when it gets tight.</span></p>
+  <h3 id="prog" class="full" aria-live="polite"></h3>
+</div><div class="grid rounds" id="rows" style="padding-top:var(--apart)"></div></section>
+
+<section class="band sheet"><div class="grid">
+  <h2 class="full numbered"><span class="tag">6</span><span><span lang="sv">Avsluta</span><span lang="en">Finish</span></span></h2>
+  <div class="wide">
+    <ol lang="sv"><li>Ta bort markörerna. Sticka 2 räta tillsammans hela varvet: <b>8 maskor</b> kvar.</li><li>Klipp garnet. Dra båda trådarna genom maskorna, dra åt och fäst på insidan.</li><li>Fäst uppläggningstråden på utsidan av kanten, så att den göms när uppviket viks.</li><li>Handtvätta svalt, forma och låt plantorka. Varmt vatten eller gnuggning kan filta ullen.</li></ol>
+    <ol lang="en"><li>Take out the markers. Knit 2 together all the way round: <b>8 stitches</b> left.</li><li>Cut the yarn. Draw both strands through the stitches, pull tight and fasten on the inside.</li><li>Weave in the cast-on tail on the outside of the edge, so that the folded cuff hides it.</li><li>Hand wash cool, shape and dry flat. Hot water or rubbing can felt the wool.</li></ol>
+  </div>
+</div>
+<div class="grid" style="padding-block:var(--section) var(--apart)"><h2 class="full"><span lang="sv">Om något inte stämmer</span><span lang="en">If something is wrong</span></h2></div>
+<dl class="grid faults">
+  <div><dt class="third"><span lang="sv">Fel antal maskor</span><span lang="en">Wrong number of stitches</span></dt><dd><span lang="sv">Räkna mellan markörerna. Det ska vara lika många mellan alla fyra. Den del som har fler har en missad minskning intill sig.</span><span lang="en">Count between the markers. There should be the same number between all four. A part with more has a missed decrease beside it.</span></dd></div>
+  <div><dt class="third"><span lang="sv">Linjen lutar</span><span lang="en">The line leans</span></dt><dd><span lang="sv">Den markerade maskan låg inte i mitten. Repa till det senaste raka stället och kontrollera att den är nummer 2 av de tre.</span><span lang="en">The marked stitch was not in the middle. Rip back to where it was last straight, and check that it is number 2 of the three.</span></dd></div>
+  <div><dt class="third"><span lang="sv">Bara en tråd följde med</span><span lang="en">Only one strand was caught</span></dt><dd><span lang="sv">Lyft upp den tappade tråden direkt. De två trådarna räknas alltid som en maska.</span><span lang="en">Pick up the dropped strand at once. The two strands always count as one stitch.</span></dd></div>
+  <div><dt class="third"><span lang="sv">Garnet tar slut</span><span lang="en">The yarn runs out</span></dt><dd><span lang="sv">Repa upp provlappen och använd det garnet. Eller vik upp 1–2 cm mindre och börja minska lika mycket tidigare.</span><span lang="en">Unravel the swatch and use that yarn. Or fold up 1–2 cm less, and start decreasing that much sooner.</span></dd></div>
+</dl>
+<div class="grid" style="padding-top:var(--group)"><p class="full tip"><span lang="sv">Maskantalen kontrollräknas varv för varv när du ändrar måtten. Mönstret är däremot inte provstickat, så lita på provlappen och provningen före allt annat.</span><span lang="en">The stitch counts are checked round by round when you change the sizes. But the pattern has not been test knitted, so trust your swatch and trying it on before anything else.</span></p></div></section>
+
+<section class="band deep"><div class="grid">
+  <h2 class="full"><span lang="sv">Dykarnas röda mössa</span><span lang="en">The divers' red cap</span></h2>
+  <div class="half flow">
+    <div lang="sv"><p><b>Först kom hjälmdykarna.</b> Under kopparhjälmen höll en stickad mössa huvudet varmt och håret borta från ögon och ventil. En dykhandbok från 1935 rekommenderar någon form av mössa vid långa stopp.</p><p><b>Varför röd?</b> En vanlig förklaring är säkerhet. Dykaren satt tungt klädd på däck och behövde synas för den som körde kranen. Det finns andra berättelser, bland annat om fångar i Toulon, men ursprunget är inte säkert belagt.</p></div>
+    <div lang="en"><p><b>First came the helmet divers.</b> Under the copper helmet, a knitted cap kept the head warm and the hair away from eyes and valve. A diving manual from 1935 recommends some kind of cap for long stops.</p><p><b>Why red?</b> A common explanation is safety. The diver sat on deck in heavy gear and had to be seen by whoever ran the crane. There are other stories, one of them about prisoners in Toulon, but the origin is not firmly documented.</p></div>
+  </div>
+  <div class="half drawing"><svg viewBox="0 0 320 248" id="diver" role="img"><g transform="translate(0 -36)">
+    <path d="M22 262Q24 214 66 204H154Q196 214 198 262z" fill="var(--brass)"/><path d="M110 204H154Q196 214 198 262H130z" fill="var(--brass-shade)"/>
+    <g fill="var(--brass-light)"><circle cx="46" cy="243" r="6"/><circle cx="82" cy="248" r="6"/><circle cx="138" cy="248" r="6"/><circle cx="174" cy="243" r="6"/></g>
+    <path d="M42 134A68 70 0 0 1 178 134Q178 172 160 190H60Q42 172 42 134z" fill="var(--brass)"/><path d="M126 66A68 70 0 0 1 178 134Q178 172 160 190H128Q160 130 126 66z" fill="var(--brass-shade)"/>
+    <rect x="54" y="188" width="112" height="20" rx="5" fill="var(--brass-light)"/><rect x="96" y="50" width="28" height="17" rx="4" fill="var(--brass-light)"/>
+    <circle cx="104" cy="136" r="38" fill="var(--brass-light)"/><circle cx="104" cy="136" r="27" fill="var(--glass)"/><path d="M92 110V162M104 109V163M116 110V162" stroke="var(--brass-light)" stroke-width="3.5"/>
+    <ellipse cx="167" cy="132" rx="10" ry="21" fill="var(--brass-light)"/><ellipse cx="168" cy="132" rx="6" ry="14" fill="var(--glass)"/>
+    <path d="M218 226Q216 158 260 156Q304 158 302 226z" fill="var(--yarn)"/><path d="M232 226Q232 176 256 157M246 226Q248 180 259 157M260 226V157M274 226Q272 180 261 157M288 226Q288 176 264 157" fill="none" stroke="var(--yarn-shade)" stroke-width="3"/><rect x="211" y="222" width="98" height="40" rx="5" fill="var(--yarn)"/><path d="M211 224H309M223 226V258M235 226V258M247 226V258M260 226V258M273 226V258M285 226V258M297 226V258" stroke="var(--yarn-shade)" stroke-width="3"/>
+    <g fill="none" stroke="var(--soft)" stroke-width="2"><circle cx="196" cy="112" r="4"/><circle cx="206" cy="92" r="6"/><circle cx="198" cy="66" r="8"/><circle cx="212" cy="44" r="5"/></g>
+    <path d="M0 263H320" stroke="var(--ink)" stroke-width="3"/></g></svg></div>
+  <div class="half">
+    <p lang="sv"><b>Sedan Cousteau.</b> Jacques Cousteau och besättningen på <i>Calypso</i> gjorde mössan känd i tv. Han uppfann den inte, utan bar den som en hyllning till hjälmdykarna.</p>
+    <p lang="en"><b>Then Cousteau.</b> Jacques Cousteau and the crew of the <i>Calypso</i> made the cap famous on television. He did not invent it, but wore it as a tribute to the helmet divers.</p>
+  </div>
+  <div class="half">
+    <p lang="sv"><b>Och så filmen.</b> <i>The Life Aquatic with Steve Zissou</i> (2004) av Wes Anderson leker med Cousteau. Där är mössan högre, med smalt uppvik. Kostymören Milena Canonero tog över den röda mössan och de ljusblå kläderna.</p>
+    <p lang="en"><b>And then the film.</b> <i>The Life Aquatic with Steve Zissou</i> (2004) by Wes Anderson plays with Cousteau. There the cap is taller, with a narrow cuff. Costume designer Milena Canonero took over the red cap and the light blue clothes.</p>
+  </div>
+  <p class="wide"><span lang="sv"><b>Hur äkta är den här?</b> Formen är en klassisk arbetsmössa. De tidiga dykarmössorna var i stället en stickad tub, sydd i båda ändar och vikt in i sig själv till dubbla lager. De fyra raka linjerna är vårt eget val.</span><span lang="en"><b>How authentic is this one?</b> The shape is a classic work cap. The early divers' caps were instead a knitted tube, sewn at both ends and folded into itself to make a double layer. The four straight lines are our own choice.</span></p>
+  <p class="wide note"><span lang="sv">Källor</span><span lang="en">Sources</span>: <a href="https://nektonix.com/2020/09/01/the-red-beanie/">Nektonix</a>, <a href="https://submersiblewrist.substack.com/p/why-do-divers-wear-red-beanies">Submersible Wrist</a>, <a href="https://www.tourneurgoods.com/blogs/wear-in/the-scaphandriers-red-beanie">Tourneur Goods</a>, <a href="https://sites.courtauld.ac.uk/documentingfashion/2021/01/26/the-suggestive-power-of-colour-in-milena-canoneros-costume-design">Courtauld</a>, <a href="https://www.historicaldivingsociety.com.au/articles/why-divers-wear-red-caps/">Historical Diving Society</a>, <a href="https://bamfstyle.com/2021/06/11/steve-zissou/">BAMF Style</a></p>
+</div></section>
+</main>
+
 <script>
 /*ENGINE*/
 const BANDS=[{t:'26–29',g:27.5},{t:'30–31',g:30.5},{t:'32–33',g:32.5}],FIT=.84,RG=3.4; // FIT: 16% under head size; RG: rounds per cm, estimate
@@ -82,83 +307,177 @@ function plan(C,H,b,t=0){
   return {N,w,marks,rows,crown,cuff,start,ok,y0:Math.round(8*y)*10,y1:Math.round(10*y)*10};
 }
 /*END*/
+// The words the script writes. What stands still on the page is written there, in both languages.
+const WORDS={
+  sv:{
+    title:'Röd fiskarmössa',comma:',',and:' och ',
+    lead:['Kort, tät arbetsmössa i resår 1/1 med djupt uppvik.','Högre mössa i resår 1/1 med smalt uppvik, som i The Life Aquatic.'],
+    badC:'Omkretsen ska vara mellan 40 och 70 cm.',badH:lo=>`Höjden ska vara mellan ${lo} och 32 cm för den omkretsen.`,still:' Mönstret nedan visar de senaste giltiga måtten.',
+    uneven:'Maskantalet går inte ihop för de här måtten. Ändra omkretsen med 1 cm.',
+    film:['Lågt för filmstilen. Höj med ett par centimeter.','Hög topp, som i filmen.','Mycket hög, toppen blir slapp.'],
+    work:['Mycket kort, sitter högt ovanför öronen.','Klassisk fiskarmössa, ungefär till öronen.','Täcker öronen, lite rymd i toppen.','Hög mössa, toppen blir slapp.'],
+    skein:['1 härva på 100 g (510 m) bör räcka, men marginalen är liten.','Köp 2 härvor på 100 g, helst med samma lotnummer.'],
+    counted:t=>`${t} maskor`,castOn:n=>`lägg upp ${n}`,
+    unstretched:'10 cm, utan att töja',columns:'13 räta rader × 2 = 26 maskor',
+    crown:'topp',knitted:'stickat',fold:['vik ut','och upp'],done:'färdig',
+    start:'varvets början',stitch:'maska ',stitches:n=>`${n} maskor`,between:'mellan varje',
+    fresh:'ny rät',slipped:'lyfta',behind:['1 och 3 ligger','bakom'],
+    round:'varv ',dec:'Minska',plain:'Rakt',knit:'rät',purl:'avig',marked:'markerad maska',
+    prog:(n,t)=>`${n} av ${t} varv klara`,all:'Alla varv klara. Dags att avsluta.',
+    less:{c:'Minska omkretsen',h:'Minska höjden'},more:{c:'Öka omkretsen',h:'Öka höjden'},
+    hat:'Mössan sedd snett uppifrån med fyra raka avmaskningslinjer',diver:'Dykarhjälm av koppar bredvid en röd stickad mössa'
+  },
+  en:{
+    title:"Red fisherman's cap",comma:'.',and:' and ',
+    lead:['A short, dense work cap in 1×1 rib with a deep cuff.','A taller cap in 1×1 rib with a narrow cuff, as in The Life Aquatic.'],
+    badC:'Head size must be between 40 and 70 cm.',badH:lo=>`Height must be between ${lo} and 32 cm for that head size.`,still:' The pattern below shows the last sizes that worked.',
+    uneven:'The stitches do not add up for these sizes. Change the head size by 1 cm.',
+    film:['Low for the film style. Add a couple of centimetres.','A tall crown, as in the film.','Very tall, the crown will flop.'],
+    work:['Very short, sits high above the ears.',"A classic fisherman's cap, roughly down to the ears.",'Covers the ears, with a little room on top.','A tall cap, the crown will flop.'],
+    skein:['1 skein of 100 g (510 m) should be enough, but only just.','Buy 2 skeins of 100 g, from the same dye lot if you can.'],
+    counted:t=>`${t} stitches`,castOn:n=>`cast on ${n}`,
+    unstretched:'10 cm, not stretched',columns:'13 knit columns × 2 = 26 stitches',
+    crown:'crown',knitted:'as knitted',fold:['fold out','and up'],done:'finished',
+    start:'start of round',stitch:'stitch ',stitches:n=>`${n} stitches`,between:'between each',
+    fresh:'new knit',slipped:'slipped',behind:['1 and 3 sit','behind'],
+    round:'round ',dec:'Decrease',plain:'Plain',knit:'knit',purl:'purl',marked:'marked stitch',
+    prog:(n,t)=>`${n} of ${t} rounds done`,all:'All rounds done. Time to finish.',
+    less:{c:'Smaller head size',h:'Lower height'},more:{c:'Larger head size',h:'Greater height'},
+    hat:'The cap seen from above at an angle, with four straight decrease lines',diver:'Copper diving helmet beside a red knitted cap'
+  }
+};
 {
-const $=i=>document.getElementById(i),KEY='fiskarmossa-v1';let s={t:0,c:'62',h:'21',b:0,done:[]},R=null,rot=Math.PI/4;
-const load=d=>{if(d&&d.c)Object.assign(s,d)};try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-const num=x=>parseFloat(String(x).replace(',','.')),sv=x=>String(+x.toFixed(1)).replace('.',',');
-const T=(x,y,t,a='middle',z=14,w=400,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="${c}">${t}</text>`;
-function render(){
-  const C=num(s.c),H=num(s.h),lo=Math.ceil(C*.27);let m='';
-  if(!(C>=40&&C<=70))m='Omkretsen ska vara mellan 40 och 70 cm.';
-  else if(!(H>=lo&&H<=32))m=`Höjden ska vara mellan ${lo} och 32 cm för den omkretsen.`;
-  $('msg').style.fontWeight=m?700:400;$('c').setAttribute('aria-invalid',!(C>=40&&C<=70));$('h').setAttribute('aria-invalid',m.startsWith('Höj'));
-  if(m){$('msg').textContent=m+' Mönstret nedan visar de senaste giltiga måtten.';return}
-  const q=H/C;$('msg').textContent=s.t?(q<.37?'Lågt för filmstilen. Höj med ett par centimeter.':q<=.44?'Hög topp, som i filmen.':'Mycket hög, toppen blir slapp.'):q<.315?'Mycket kort, sitter högt ovanför öronen.':q<=.365?'Klassisk fiskarmössa, ungefär till öronen.':q<=.42?'Täcker öronen, lite rymd i toppen.':'Hög mössa, toppen blir slapp.';
-  R=plan(C,H,s.b,s.t);R.C=C;R.H=H;
-  const v={N:R.N,startcm:R.start+' cm',cuffcm:R.cuff+' cm',crowncm:Math.round(R.crown)+' cm',hcm:sv(H)+' cm',yarn:`${R.y0}–${R.y1} g`,marks:R.marks.slice(0,3).join(', ')+' och '+R.marks[3]};
-  document.querySelectorAll('[data-o]').forEach(e=>e.textContent=v[e.dataset.o]);
-  fold(v.hcm);$('lead').textContent=s.t?'Högre mössa i resår 1/1 med smalt uppvik, som i The Life Aquatic.':'Kort, tät arbetsmössa i resår 1/1 med djupt uppvik.';document.querySelectorAll('[data-t]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.t===s.t));
-  $('skein').textContent=R.y1>100?'Köp 2 härvor på 100 g, helst med samma lotnummer.':'1 härva på 100 g (510 m) bör räcka, men marginalen är liten.';
-  $('gs').innerHTML=BANDS.map((b,i)=>`<button data-b="${i}" aria-pressed="${i===s.b}">${b.t} maskor<b>lägg upp ${plan(C,H,i,s.t).N}</b></button>`).join('');
-  ring();chart();rows();draw();
-  if(!R.ok)$('msg').textContent='Maskantalet går inte ihop för de här måtten. Ändra omkretsen med 1 cm.';
-  save();
-}
+const $=i=>document.getElementById(i),all=q=>document.querySelectorAll(q),KEY='fiskarmossa-v1';
+const START={t:0,c:'62',h:'21',b:0,done:[]};
+let s={...START},R=null,W,rot=Math.PI/4;
+const num=x=>parseFloat(String(x).replace(',','.')),show=x=>String(+x.toFixed(1)).replace('.',W.comma);
+const lowest=C=>Math.ceil(C*.27),okC=C=>C>=40&&C<=70,okH=(C,H)=>H>=lowest(C)&&H<=32;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&okC(num(d.c))&&okH(num(d.c),num(d.h)))Object.assign(s,d)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+
+function render(){
+  const C=num(s.c),H=num(s.h);let bad='';
+  if(!okC(C))bad=W.badC;else if(!okH(C,H))bad=W.badH(lowest(C));
+  $('c').setAttribute('aria-invalid',!okC(C));$('h').setAttribute('aria-invalid',okC(C)&&!okH(C,H));
+  if(!bad){R=plan(C,H,s.b,s.t);R.C=C;R.H=H;save()}
+  $('msg').textContent=bad?bad+W.still:R.ok?fit(H/C):W.uneven;
+  $('msg').style.fontWeight=bad||!R.ok?700:400;
+  const v={N:R.N,startcm:R.start+' cm',cuffcm:R.cuff+' cm',crowncm:Math.round(R.crown)+' cm',hcm:show(R.H)+' cm',yarn:`${R.y0}–${R.y1} g`,marks:R.marks.slice(0,3).join(', ')+W.and+R.marks[3]};
+  all('[data-o]').forEach(e=>e.textContent=v[e.dataset.o]);
+  $('lead').textContent=W.lead[s.t];$('skein').textContent=W.skein[R.y1>100?1:0];
+  all('[data-t]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.t===s.t));
+  all('[data-b]').forEach(e=>{const i=+e.dataset.b;e.setAttribute('aria-pressed',i===s.b);e.innerHTML=`<small>${W.counted(BANDS[i].t)}</small>${W.castOn(plan(R.C,R.H,i,s.t).N)}`});
+  fold(v.hcm);ring();chart();rows();draw();
+}
+// how high the cap sits, from its height against the head size
+function fit(q){
+  const [limits,words]=s.t?[[.37,.44],W.film]:[[.315,.365,.42],W.work];
+  const i=limits.findIndex((l,n)=>n?q<=l:q<l);
+  return words[i<0?limits.length:i];
+}
+
+/* The drawings */
+const T=(x,y,t,a='middle',b=0,c='')=>`<text x="${x}" y="${y}" text-anchor="${a}"${b?' class="b"':''}${c?` style="fill:${c}"`:''}>${t}</text>`;
+const HEAD='marker-end="url(#a)"',BOTH=HEAD+' marker-start="url(#a)"';
+const put=(id,w,h,o)=>{$(id).innerHTML=`<svg viewBox="0 0 ${w} ${h}">${o}</svg>`;scale($(id).firstChild)};
+function scale(g){const w=g.getBoundingClientRect().width;if(w)g.style.setProperty('--k',Math.min(1.2,g.viewBox.baseVal.width/w))}
+function swatch(){
+  let o='<rect x="20" y="40" width="318" height="150" rx="4" fill="var(--yarn-shade)"/>';
+  const n=17,step=318/n,a=20+2*step,b=a+13*step;
+  for(let i=0;i<n;i++)for(let r=0;r<9;r++)o+=`<path d="M${20+i*step+3.4} ${46+r*16}l6 13l6 -13" fill="none" stroke="var(--yarn)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"${i<2||i>14?' opacity=".45"':''}/>`;
+  o+=`<path d="M${a} 28H${b}" stroke="var(--ink)" stroke-width="1.6" ${BOTH}/><path d="M${a} 34V198M${b} 34V198" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3"/>`+T((a+b)/2,19,W.unstretched,'middle',1)+T((a+b)/2,216,W.columns,'middle',1);
+  put('swatch',358,224,o);
+}
 function fold(hc){
-  const b=172,k=140/(R.start+R.crown),D='#7d1712',C='#b3261e',body=R.start*k,cr=R.crown*k,cu=R.cuff*k,H=R.H*k,A='marker-end="url(#a)"',B=A+' marker-start="url(#a)"';
-  const dome=(x,y,h)=>`<path d="M${x} ${y}Q${x+2} ${y-h} ${x+31} ${y-h}Q${x+60} ${y-h} ${x+62} ${y}z" fill="${D}"/>`,ar=(x,y1,y2)=>`<path d="M${x} ${y1}V${y2}" stroke="var(--ink)" stroke-width="1.3" ${B}/>`;
-  $('fold').innerHTML=`<svg viewBox="0 0 370 200">${dome(50,b-body+1,cr)}<rect x="50" y="${b-body}" width="62" height="${body}" fill="${C}"/>${ar(42,b-body,b)}${T(36,b-body/2+4,R.start,'end',15,700)}${T(36,b-body-6,'topp','end',13)}<path d="M50 ${b-cu}H112" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4"/>${T(81,b+18,'stickat')}<path d="M120 ${b-3}Q148 ${b-cu*.7} 122 ${b-cu*1.9}" fill="none" stroke="var(--ink)" stroke-width="1.5" ${A}/>${T(148,b-24,'vik ut','start',13)}${T(148,b-9,'och upp','start',13)}${dome(225,b-H+cr+1,cr)}<rect x="225" y="${b-H+cr}" width="62" height="${H-cr}" fill="${C}"/><rect x="221" y="${b-cu}" width="70" height="${cu}" rx="3" fill="${D}"/>${ar(302,b-H,b)}${T(309,b-H/2+4,hc,'start',15,700)}${T(256,b+18,'färdig')}</svg>`;
+  const b=172,k=140/(R.start+R.crown),body=R.start*k,cr=R.crown*k,cu=R.cuff*k,H=R.H*k;
+  const seam=(x,y,w)=>`<path d="M${x} ${y}h${w}" stroke="var(--yarn-shade)" stroke-width="3"/>`;
+  const cap=(x,y,h,down)=>`<path d="M${x} ${y}Q${x+2} ${y-h} ${x+31} ${y-h}Q${x+60} ${y-h} ${x+62} ${y}v${down}h-62z" fill="var(--yarn)"/>`+[1,2,3,4,5,6,7].map(i=>`<path d="M${x+i*7.75} ${y+down}V${y-h*.62*Math.sin(i*Math.PI/8)}" stroke="var(--yarn-shade)" stroke-width="1.6"/>`).join('')+seam(x,y,62);
+  const span=(x,y1,y2)=>`<path d="M${x} ${y1}V${y2}" stroke="var(--ink)" stroke-width="1.3" ${BOTH}/>`;
+  put('fold',358,200,cap(64,b-body,cr,body)+span(56,b-body,b)+T(50,b-body/2+4,R.start+' cm','end',1)+T(52,b-body-6,W.crown,'end')
+    +`<path d="M64 ${b-cu}H126" stroke="var(--on-yarn)" stroke-width="2" stroke-dasharray="5 4"/>`+T(95,b+20,W.knitted)
+    +`<path d="M134 ${b-3}Q162 ${b-cu*.7} 136 ${b-cu*1.9}" fill="none" stroke="var(--ink)" stroke-width="1.5" ${HEAD}/>`+T(158,b-24,W.fold[0],'start')+T(158,b-6,W.fold[1],'start')
+    +cap(225,b-H+cr,cr,H-cr)+`<rect x="221" y="${b-cu}" width="70" height="${cu}" rx="3" fill="var(--yarn)"/>`+[0,1,2,3,4,5,6,7].map(i=>`<path d="M${228.5+i*7.9} ${b-cu}V${b}" stroke="var(--yarn-shade)" stroke-width="1.6"/>`).join('')+seam(221,b-cu,70)
+    +span(302,b-H,b)+T(308,b-H/2+4,hc,'start',1)+T(256,b+20,W.done));
 }
 function ring(){
-  const cx=185,cy=150,r=98,n=R.N;let o='';
-  const L=(a,p,q,c,w)=>`<line x1="${cx+p*Math.sin(a)}" y1="${cy+p*Math.cos(a)}" x2="${cx+q*Math.sin(a)}" y2="${cy+q*Math.cos(a)}" stroke="${c}" stroke-width="${w}"/>`;
-  for(let i=0;i<n;i++)o+=L((i+.5)/n*2*Math.PI,r-7,r+7,i%2?'#e3b4ae':'#b3261e',440/n);
-  o+=L(0,r-16,r+20,'var(--ink)',3)+T(cx,cy+r+38,'varvets början','middle',15,700);
-  R.marks.forEach((m,i)=>{const a=(m-.5)/n*2*Math.PI,x=cx+r*Math.sin(a),y=cy+r*Math.cos(a),e=i<2;o+=`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="var(--ink)" stroke-width="3"/>`+T(x+(e?17:-17),y+(y>cy?13:1),'maska '+m,e?'start':'end',15,700)});
-  $('ring').innerHTML=`<svg viewBox="0 0 370 295">${o}${T(cx,cy-3,R.w+' maskor','middle',15,700)}${T(cx,cy+15,'mellan varje')}</svg>`;
+  const cx=179,cy=130,r=98,n=R.N;let o='';
+  const tick=(a,p,q,c,w)=>`<line x1="${cx+p*Math.sin(a)}" y1="${cy+p*Math.cos(a)}" x2="${cx+q*Math.sin(a)}" y2="${cy+q*Math.cos(a)}" stroke="${c}" stroke-width="${w}"/>`;
+  for(let i=0;i<n;i++)o+=tick((i+.5)/n*2*Math.PI,r-7,r+7,i%2?'var(--yarn-light)':'var(--yarn)',440/n);
+  o+=tick(0,r-16,r+18,'var(--ink)',3)+T(cx,cy+r+36,W.start,'middle',1);
+  R.marks.forEach((m,i)=>{const a=(m-.5)/n*2*Math.PI,x=cx+r*Math.sin(a),y=cy+r*Math.cos(a),right=i<2;o+=`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="var(--ink)" stroke-width="3"/>`+T(x+(right?17:-17),y+(y>cy?13:1),W.stitch+m,right?'start':'end',1)});
+  put('ring',358,272,o+T(cx,cy-3,W.stitches(R.w),'middle',1)+T(cx,cy+17,W.between));
+}
+function steps(){
+  // a stitch on the needle: the marked one (2) is solid, its neighbours are outlined
+  const loop=(x,n)=>{const own=n===2;return `<path d="M${x-11} 106V62A11 13 0 0 1 ${x+11} 62V106" fill="none" stroke="var(${own?'--yarn':'--yarn-light'})" stroke-width="7" stroke-linecap="round"/><circle cx="${x}" cy="122" r="11" fill="var(${own?'--yarn':'--sheet'})" stroke="var(${own?'--yarn':'--yarn-light'})" stroke-width="2"/>`+T(x,127,n,'middle',1,own?'var(--on-yarn)':'')};
+  const left=x=>`<path d="M5 57H${x-16}L${x} 62L${x-16} 67H5z" fill="var(--line)" stroke="var(--ink)" stroke-width="1.2"/>`,right=x=>`<path d="M235 57H${x+16}L${x} 62L${x+16} 67H235z" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.2"/>`;
+  const move=d=>`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.6" ${HEAD}/>`;
+  put('s1',240,140,left(172)+loop(60,3)+loop(100,2)+loop(140,1)+right(186)+move('M100 34Q125 6 196 40'));
+  put('s2',240,140,left(62)+right(80)+loop(112,3)+loop(155,1)+loop(195,2)+T(112,30,W.fresh,'middle',1)+T(175,30,W.slipped,'middle',1));
+  put('s3',240,140,left(62)+right(80)+loop(130,2)+move('M205 34Q165 4 122 34')+T(152,112,W.behind[0],'start')+T(152,127,W.behind[1],'start'));
 }
 function chart(){
-  let o='',d=0;const K=9,cs=26,x0=62;
-  for(let r=1;r<=K;r++){const w=R.rows[r-1];if(w.dec)d++;const y=6+(K-r)*24;o+=T(x0-9,y+17,'varv '+r,'end',13,w.dec?700:400);
-    for(let j=-5;j<=5;j++){const x=x0+(j+5)*cs,k=!j||(Math.abs(j)+d)%2===0;o+=`<rect x="${x}" y="${y}" width="${cs}" height="24" fill="${j?'var(--panel)':'var(--soft)'}" stroke="var(--line)"/>`+(k?`<path d="M${x+6} ${y+6}l7 12l7 -12" fill="none" stroke="var(--red)" stroke-width="${j?3.4:5}" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M${x+8} ${y+12}h10" stroke="#8a93a0" stroke-width="3" stroke-linecap="round"/>`)}
-    if(w.dec)o+=T(x0+11*cs+6,y+17,'minska','start',13,700,'var(--red)')}
-  const y=6+K*24+20;o+=`<path d="M${x0} ${y-10}l7 12l7 -12" fill="none" stroke="var(--red)" stroke-width="3.4"/>`+T(x0+22,y,'rät','start')+`<path d="M${x0+66} ${y-4}h12" stroke="#8a93a0" stroke-width="3"/>`+T(x0+86,y,'avig','start')+`<rect x="${x0+134}" y="${y-13}" width="16" height="16" fill="var(--soft)" stroke="var(--line)"/>`+T(x0+157,y,'markerad maska','start');
-  $('chart').innerHTML=`<svg viewBox="0 0 410 250">${o}</svg>`;
+  let o='',d=0;const K=9,cs=20,x0=60;
+  const knit=(x,y,w)=>`<path d="M${x} ${y}l5.5 10l5.5 -10" fill="none" stroke="var(--yarn)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,purl=(x,y)=>`<path d="M${x} ${y}h9" stroke="var(--soft)" stroke-width="3" stroke-linecap="round"/>`;
+  for(let r=1;r<=K;r++){const w=R.rows[r-1];if(w.dec)d++;const y=2+(K-r)*cs;o+=T(x0-8,y+15,W.round+r,'end',w.dec);
+    for(let j=-5;j<=5;j++){const x=x0+(j+5)*cs;o+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="var(${j?'--sheet':'--wash'})" stroke="var(--line)"/>`+(!j||(Math.abs(j)+d)%2===0?knit(x+4.5,y+5,j?3:4.5):purl(x+5.5,y+10))}
+    if(w.dec)o+=T(x0+11*cs+6,y+15,W.dec.toLowerCase(),'start',1)}
+  const y=2+K*cs+24;o+=knit(x0,y-11,3)+T(x0+20,y,W.knit,'start')+purl(x0+68,y-5)+T(x0+84,y,W.purl,'start')+`<rect x="${x0+132}" y="${y-13}" width="16" height="16" fill="var(--wash)" stroke="var(--line)"/>`+T(x0+154,y,W.marked,'start');
+  put('chart',358,214,o);
 }
-function prog(){const n=s.done.length,t=R.rows.length;$('prog').textContent=n>=t?'Alla varv klara. Dags att avsluta.':`${n} av ${t} varv klara`}
-function rows(){s.done=s.done.filter(i=>i<R.rows.length);$('rows').innerHTML=R.rows.map((x,i)=>`<label class="${x.dec?'d':''}"><input type="checkbox" id="v${i}" data-i="${i}" ${s.done.includes(i)?'checked':''}><span>${i+1}</span><span>${x.dec?'Minska':'Rakt'}</span><span>${x.n}</span></label>`).join('');prog()}
+function prog(){const n=s.done.length,t=R.rows.length;$('prog').textContent=n>=t?W.all:W.prog(n,t)}
+function rows(){
+  s.done=s.done.filter(i=>i<R.rows.length);
+  $('rows').innerHTML=R.rows.map((x,i)=>`<label class="round third${x.dec?' dec':''}"><input type="checkbox" id="v${i}" data-i="${i}" ${s.done.includes(i)?'checked':''}><span>${i+1}</span><span>${x.dec?W.dec:W.plain}</span><span>${x.n}</span></label>`).join('');prog();
+}
 function draw(){
-  if(!R)return;const c=$('hat'),W=c.clientWidth,Q=c.clientHeight,dp=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=W*dp;c.height=Q*dp;g.scale(dp,dp);
+  if(!R)return;const c=$('hat'),w=c.clientWidth,Q=c.clientHeight,dp=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=w*dp;c.height=Q*dp;g.scale(dp,dp);
+  const css=getComputedStyle(document.documentElement),tone=n=>css.getPropertyValue(n).trim(),YARN=tone('--yarn'),SHADE=tone('--yarn-shade'),LIGHT=tone('--yarn-light');
   const rad=R.C/2/Math.PI,V=Math.max(0,R.H-rad*Math.PI/2),t=.5,st=Math.sin(t),ct=Math.cos(t),sc=R.H-R.crown;
   const prof=a=>{if(a<=V)return[rad,a,0];const f=(a-V)/(R.H-V)*Math.PI/2;return[rad*Math.cos(f),V+rad*Math.sin(f),f]};
-  const top=V+rad,span=Math.max(top*ct+rad*st*1.05+1,13),k=Math.min((Q-16)/span,(W-20)/(2*rad+2)),cx=W/2,by=Q-8-(rad+.5)*st*k;
+  const top=V+rad,span=Math.max(top*ct+rad*st*1.05+1,13),k=Math.min((Q-16)/span,(w-20)/(2*rad+2)),cx=w/2,by=Q-8-(rad+.5)*st*k;
   const P=(r,z,a)=>[cx+r*Math.sin(a)*k,by-z*ct*k+r*Math.cos(a)*st*k];
-  const RED='#b3261e',DK='#76150f';
   const hull=pts=>{pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=l=>{const o=[];for(const p of l){while(o.length>1&&(o.at(-1)[0]-o.at(-2)[0])*(p[1]-o.at(-2)[1])-(o.at(-1)[1]-o.at(-2)[1])*(p[0]-o.at(-2)[0])<=0)o.pop();o.push(p)}return o.slice(0,-1)};return h(pts).concat(h(pts.slice().reverse()))};
-  const fill=(pts,col)=>{g.beginPath();hull(pts).forEach(p=>g.lineTo(p[0],p[1]));g.closePath();g.fillStyle=col;g.fill()};
-  const A=[];for(let s1=0;s1<=R.H;s1+=.5)for(let a=0;a<6.3;a+=.1){const[r,z]=prof(s1);A.push(P(r,z,a))}fill(A,DK);
+  const A=[];for(let s1=0;s1<=R.H;s1+=.5)for(let a=0;a<6.3;a+=.1){const[r,z]=prof(s1);A.push(P(r,z,a))}
+  g.beginPath();hull(A).forEach(p=>g.lineTo(p[0],p[1]));g.closePath();g.fillStyle=SHADE;g.fill();
   g.lineCap='round';
   const line=(q,u,col,wd,from=0)=>{let on=false;for(let a=from;a<=R.H;a+=.35){
-      const f=Math.max(0,(a-sc)/R.crown),w=R.w-(R.w-4)*f;if(Math.abs(u)>w/2)break;
-      const an=q*Math.PI/2+u/w*Math.PI/2+rot,[r,z,fi]=prof(a),vis=Math.sin(fi)*st+Math.cos(an)*Math.cos(fi)*ct,p=P(r,z,an);
+      const f=Math.max(0,(a-sc)/R.crown),e=R.w-(R.w-4)*f;if(Math.abs(u)>e/2)break;
+      const an=q*Math.PI/2+u/e*Math.PI/2+rot,[r,z,fi]=prof(a),vis=Math.sin(fi)*st+Math.cos(an)*Math.cos(fi)*ct,p=P(r,z,an);
       if(vis>.04){if(on){g.lineWidth=Math.max(.8,wd*k*(.35+.65*vis));g.strokeStyle=col;g.beginPath();g.moveTo(on[0],on[1]);g.lineTo(p[0],p[1]);g.stroke()}on=p}else on=false}};
   const cw=2*Math.PI*rad/R.N*1.15;
-  for(let q=0;q<4;q++){for(let u=-R.w/2+2;u<R.w/2-1;u+=2)line(q,u,RED,cw)}
-  for(let q=0;q<4;q++){line(q+.5,0,RED,cw);line(q+.5,0,'#ee8d83',cw*1.3,sc)}
-  const cr=rad+.5,B=[];for(let a=0;a<6.3;a+=.08){if(Math.cos(a)>-.02)B.push(P(cr,0,a),P(cr,R.cuff,a))}
-  g.beginPath();for(let a=-1.57;a<=1.58;a+=.08)g.lineTo(...P(cr,0,a));for(let a=1.57;a>=-1.58;a-=.08)g.lineTo(...P(cr,R.cuff,a));g.closePath();g.fillStyle=DK;g.fill();
-  for(let i=0;i<R.N;i+=2){const a=i/R.N*2*Math.PI+rot,co=Math.cos(a);if(co<.05)continue;const p=P(cr,.25,a),q=P(cr,R.cuff-.25,a);g.strokeStyle=RED;g.lineWidth=Math.max(.8,cw*1.05*k*co);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}
-  g.beginPath();for(let a=-1.57;a<=1.58;a+=.08)g.lineTo(...P(cr,R.cuff,a));g.strokeStyle='#4d0d0a';g.lineWidth=2;g.stroke();
+  for(let q=0;q<4;q++){for(let u=-R.w/2+2;u<R.w/2-1;u+=2)line(q,u,YARN,cw)}
+  for(let q=0;q<4;q++){line(q+.5,0,YARN,cw);line(q+.5,0,LIGHT,cw*1.3,sc)}
+  const cr=rad+.5;
+  g.beginPath();for(let a=-1.57;a<=1.58;a+=.08)g.lineTo(...P(cr,0,a));for(let a=1.57;a>=-1.58;a-=.08)g.lineTo(...P(cr,R.cuff,a));g.closePath();g.fillStyle=SHADE;g.fill();
+  for(let i=0;i<R.N;i+=2){const a=i/R.N*2*Math.PI+rot,co=Math.cos(a);if(co<.05)continue;const p=P(cr,.25,a),q=P(cr,R.cuff-.25,a);g.strokeStyle=YARN;g.lineWidth=Math.max(.8,cw*1.05*k*co);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}
+  g.beginPath();for(let a=-1.57;a<=1.58;a+=.08)g.lineTo(...P(cr,R.cuff,a));g.strokeStyle=SHADE;g.lineWidth=3;g.stroke();
 }
+
+function speak(lang){
+  W=WORDS[lang];document.documentElement.lang=lang;document.title=W.title;
+  all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  all('[data-f]').forEach(b=>b.setAttribute('aria-label',(+b.dataset.d<0?W.less:W.more)[b.dataset.f]));
+  $('hat').setAttribute('aria-label',W.hat);$('diver').setAttribute('aria-label',W.diver);
+  ['c','h'].forEach(k=>{s[k]=String(s[k]).replace(/[.,]/,W.comma);$(k).value=s[k]});
+  swatch();steps();render();
+}
+all('[data-lang]').forEach(b=>b.onclick=()=>{
+  const l=b.dataset.lang;try{localStorage.setItem('fiskarmossa-lang',l)}catch(e){}
+  const u=new URL(location);u.searchParams.set('lang',l);history.replaceState(null,'',u);speak(l);
+});
 const set=(k,v)=>{s[k]=v;render()};
-['c','h'].forEach(k=>{$(k).value=s[k];$(k).addEventListener('input',()=>{s.done=[];set(k,$(k).value)})});
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,v=num(s[k]);const n=sv((isNaN(v)?(k==='c'?62:21):v)+ +b.dataset.d);$(k).value=n;s.done=[];set(k,n)});
-document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{const n=+e.dataset.t;if(n===s.t)return;s.t=n;s.done=[];const C=num(s.c);if(C>=40&&C<=70){s.h=String(Math.round(C*STYLES[n].h));$('h').value=s.h}render()});
-$('gs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.b;if(i!==s.b)s.done=[];set('b',i);$('gs').children[i].focus()};
+['c','h'].forEach(k=>$(k).addEventListener('input',()=>{s.done=[];set(k,$(k).value)}));
+all('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,v=num(s[k]),n=show((isNaN(v)?num(START[k]):v)+ +b.dataset.d);$(k).value=n;s.done=[];set(k,n)});
+all('[data-t]').forEach(e=>e.onclick=()=>{const n=+e.dataset.t;if(n===s.t)return;s.t=n;s.done=[];const C=num(s.c);if(okC(C)){s.h=String(Math.round(C*STYLES[n].h));$('h').value=s.h}render()});
+all('[data-b]').forEach(e=>e.onclick=()=>{const i=+e.dataset.b;if(i!==s.b)s.done=[];set('b',i)});
 $('rows').onchange=e=>{const i=+e.target.dataset.i;s.done=e.target.checked?[...s.done,i]:s.done.filter(x=>x!==i);prog();save()};
-let px=null;$('hat').onpointerdown=e=>{px=e.clientX;$('hat').setPointerCapture(e.pointerId)};$('hat').onpointermove=e=>{if(px!==null){rot+=(e.clientX-px)/110;px=e.clientX;draw()}};$('hat').onpointerup=$('hat').onpointercancel=()=>px=null;
-const ro=new ResizeObserver(draw);ro.observe($('hat'));
-render();
+let px=null;const hat=$('hat');
+hat.onpointerdown=e=>{px=e.clientX;hat.setPointerCapture(e.pointerId)};
+hat.onpointermove=e=>{if(px!==null){rot+=(e.clientX-px)/110;px=e.clientX;draw()}};
+hat.onpointerup=hat.onpointercancel=()=>px=null;
+speak(document.documentElement.lang);
+new ResizeObserver(()=>{draw();all('.drawing svg').forEach(scale)}).observe(document.body);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
 }
 </script></body></html>

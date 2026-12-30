@@ -138,6 +138,12 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 .round input{width:var(--group);height:var(--group);accent-color:var(--ink)}
 .round:has(:checked){color:var(--soft);text-decoration:line-through}
 
+/* the rounds that are done, folded away */
+.past{padding-top:var(--close)}#rows{padding-top:var(--apart)}
+.past summary{min-height:var(--press);align-items:center;font:var(--note);color:var(--soft);cursor:pointer}
+.past summary span{text-decoration:underline;text-underline-offset:3px}
+.past[open] .rounds{padding-bottom:var(--apart)}
+
 /* a fault and what to do */
 .faults>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-top:var(--hair) solid var(--line);padding-top:var(--apart)}
 .faults{row-gap:var(--apart)}.faults dt{font-weight:700}.faults dd{grid-column:span 8}
@@ -166,12 +172,14 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 <main>
 <section class="sea surface"><div class="grid">
   <div class="half inner">
-    <div class="flow"><h1><span lang="sv">Röd fiskarmössa</span><span lang="en">Red fisherman's cap</span></h1><p id="lead"></p></div>
+    <div class="flow"><h1><span lang="sv">Röd fiskarmössa</span><span lang="en">Red fisherman's cap</span></h1><p><span lang="sv">Välj vilken mössa du vill ha. Mät sedan runt huvudet där den ska sitta, och skriv in måttet precis som det är. Mössan blir lite mindre än huvudet, och det ska den vara, för resåren töjer sig.</span><span lang="en">Pick the cap you want. Then measure around your head where it will sit, and type in exactly what you get. The cap comes out a bit smaller than your head, and it should, because the rib stretches.</span></p></div>
     <button class="choice i3" data-t="0"><span lang="sv">Arbetsmössa<small>kort, djupt uppvik</small></span><span lang="en">Work cap<small>short, deep cuff</small></span></button>
     <button class="choice i3" data-t="1"><span lang="sv">Filmmössa<small>hög, smalt uppvik</small></span><span lang="en">Film cap<small>tall, narrow cuff</small></span></button>
+    <p id="lead" class="note"></p>
     <div class="number i3"><label for="c"><span lang="sv">Omkrets, cm</span><span lang="en">Head size, cm</span></label><div><button data-f="c" data-d="-1">−</button><input id="c" inputmode="decimal" autocomplete="off" aria-describedby="msg"><button data-f="c" data-d="1">+</button></div></div>
     <div class="number i3"><label for="h"><span lang="sv">Höjd, cm</span><span lang="en">Height, cm</span></label><div><button data-f="h" data-d="-1">−</button><input id="h" inputmode="decimal" autocomplete="off" aria-describedby="msg"><button data-f="h" data-d="1">+</button></div></div>
     <p id="msg" class="note" aria-live="polite"></p>
+    <p class="note"><span lang="sv">Då blir det så här. Vänta med att lägga upp, för provlappen i steg 1 kan ändra siffrorna.</span><span lang="en">That gives you these numbers. Don't cast on yet, because the swatch in step 1 may change them.</span></p>
     <div class="inner figures">
       <div class="figure i2"><b data-o="N"></b><span><span lang="sv">maskor att lägga upp</span><span lang="en">stitches to cast on</span></span></div>
       <div class="figure i2"><b data-o="startcm"></b><span><span lang="sv">rak resår före toppen</span><span lang="en">straight rib before the crown</span></span></div>
@@ -184,12 +192,12 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 <section class="band sheet"><div class="grid">
   <h2 class="full"><span lang="sv">Det här behövs</span><span lang="en">What you need</span></h2>
   <div class="half">
-    <ul lang="sv"><li>Isager Tvinni i färg 32, ungefär <span data-o="yarn"></span>. Du stickar med <b>dubbel tråd</b> hela tiden.</li><li>En rundsticka 3&nbsp;mm, 40&nbsp;cm lång, och strumpstickor i samma storlek</li></ul>
-    <ul lang="en"><li>Isager Tvinni in colour 32, roughly <span data-o="yarn"></span>. You hold it <b>double</b> the whole time.</li><li>A 3&nbsp;mm (US&nbsp;2½) circular needle, 40&nbsp;cm long, and double-pointed needles in the same size</li></ul>
+    <ul lang="sv"><li>Isager Tvinni i färg 32, ungefär <span data-o="yarn"></span>. Du stickar med <b>dubbel tråd</b> hela tiden, alltså två trådar på en gång. Du kan ta en från varje ände av nystanet.</li><li>En rundsticka 3&nbsp;mm, 40&nbsp;cm lång, och strumpstickor i samma storlek till toppen</li></ul>
+    <ul lang="en"><li>Isager Tvinni in colour 32, roughly <span data-o="yarn"></span>. You hold it <b>double</b> the whole time, so you knit with two strands at once. You can take one from each end of the ball.</li><li>A 3&nbsp;mm (US&nbsp;2½) circular needle, 40&nbsp;cm long, and double-pointed needles in the same size for the crown</li></ul>
   </div>
   <div class="half more">
-    <ul lang="sv"><li>En vanlig markör och fyra som går att låsa</li><li>Måttband, våg och stoppnål</li></ul>
-    <ul lang="en"><li>One ordinary stitch marker and four that lock</li><li>Tape measure, kitchen scales and a darning needle</li></ul>
+    <ul lang="sv"><li>En vanlig markör till varvets början, och fyra som går att låsa fast i en maska</li><li>Måttband, stoppnål och en köksvåg, så att du ser hur mycket garn du har kvar</li></ul>
+    <ul lang="en"><li>One ordinary marker for the start of the round, and four that you can lock onto a stitch</li><li>Tape measure, darning needle and kitchen scales, so you can see how much yarn is left</li></ul>
   </div>
   <p id="skein" class="full"></p>
 </div></section>
@@ -197,11 +205,11 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 <section class="band sea shallow"><div class="grid">
   <h2 class="full numbered"><span class="tag">1</span><span><span lang="sv">Börja med en provlapp</span><span lang="en">Start with a swatch</span></span></h2>
   <div class="half flow">
-    <div lang="sv"><p>Lägg upp 40 maskor med dubbel tråd på 3&nbsp;mm och sticka 1 rät, 1 avig tills lappen är 10&nbsp;cm lång. Tvätta den för hand i svalt vatten och låt den torka platt. Det är tråkigt att vänta, men ullen ändrar sig i tvätten.</p><p>Mät <b>utan att töja</b>. Räkna de räta maskorna över 10&nbsp;cm och dubbla siffran. De aviga syns knappt, men de är lika många.</p></div>
-    <div lang="en"><p>Cast on 40 stitches with the yarn held double on 3&nbsp;mm needles, and work knit 1, purl 1 until the swatch is 10&nbsp;cm long. Wash it by hand in cool water and dry it flat. Waiting is dull, but the wool changes in the wash.</p><p><b>Don't stretch it</b> when you measure. Count the knit stitches across 10&nbsp;cm and double that. You can hardly see the purls, but there are just as many of them.</p></div>
+    <div lang="sv"><p>Lägg upp 40 maskor med dubbel tråd på 3&nbsp;mm och sticka 1 rät, 1 avig tills lappen är 10&nbsp;cm lång. Tvätta den för hand i svalt vatten och låt den torka platt. Det är tråkigt att vänta, men ullen ändrar sig i tvätten, och det är lappen som avgör om mössan passar.</p><p>Mät <b>utan att töja</b>. Räkna de räta maskorna över 10&nbsp;cm och dubbla siffran. De aviga syns knappt, men de är lika många.</p></div>
+    <div lang="en"><p>Cast on 40 stitches with the yarn held double on 3&nbsp;mm needles, and work knit 1, purl 1 until the swatch is 10&nbsp;cm long. Wash it by hand in cool water and dry it flat. Waiting is dull, but the wool changes in the wash, and the swatch is what decides whether the cap fits.</p><p><b>Don't stretch it</b> when you measure. Count the knit stitches across 10&nbsp;cm and double that. You can hardly see the purls, but there are just as many of them.</p></div>
   </div>
   <div class="half drawing" id="swatch"></div>
-  <h3 class="full"><span lang="sv">Hur många fick du?</span><span lang="en">How many did you get?</span></h3>
+  <h3 class="full"><span lang="sv">Hur många fick du? Tryck på den rutan, så räknar sidan om allt åt dig.</span><span lang="en">How many did you get? Tap that box, and the page works everything out again for you.</span></h3>
   <button class="choice third" data-b="0"></button><button class="choice third" data-b="1"></button><button class="choice third" data-b="2"></button>
   <p class="wide"><span lang="sv">Får du färre än 26 behöver du tunnare stickor, och får du fler än 33 behöver du grövre. Sedan är det tyvärr dags för en ny lapp.</span><span lang="en">If you get fewer than 26 you need thinner needles, and with more than 33 you need thicker ones. Then, sorry, it's time for another swatch.</span></p>
 </div></section>
@@ -209,55 +217,60 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 <section class="band sheet"><div class="grid">
   <h2 class="full numbered"><span class="tag">2</span><span><span lang="sv">Resåren</span><span lang="en">The rib</span></span></h2>
   <div class="half flow">
-    <div lang="sv"><ol><li>Lägg upp <b><span data-o="N"></span> maskor</b> löst med dubbel tråd.</li><li>Sätt ihop till en ring och se till att varvet inte är vridet. Sätt en markör där varvet börjar.</li><li>Sticka 1 rät, 1 avig, runt runt, tills arbetet mäter <b data-o="startcm"></b>.</li></ol><p>Toppen ger ungefär <span data-o="crowncm"></span> till. När du har vikt upp <span data-o="cuffcm"></span> är mössan ungefär <span data-o="hcm"></span> hög.</p></div>
-    <div lang="en"><ol><li>Cast on <b><span data-o="N"></span> stitches</b> loosely with the yarn held double.</li><li>Join in the round and check that it isn't twisted. Put a marker where the round starts.</li><li>Work knit 1, purl 1, round and round, until it measures <b data-o="startcm"></b>.</li></ol><p>The crown adds roughly <span data-o="crowncm"></span>. Once you've folded up <span data-o="cuffcm"></span>, the cap is about <span data-o="hcm"></span> high.</p></div>
+    <div lang="sv"><ol><li>Lägg upp <b><span data-o="N"></span> maskor</b> med dubbel tråd. Gör det löst, för kanten ska gå över huvudet.</li><li>Sätt ihop till en ring. Titta efter så att maskorna inte har snurrat runt stickan, för det går inte att rätta till senare. Sätt den vanliga markören där varvet börjar.</li><li>Sticka 1 rät, 1 avig, runt runt, tills arbetet mäter <b data-o="startcm"></b>. Det tar en stund.</li></ol><p>Toppen ger ungefär <span data-o="crowncm"></span> till. När du sedan viker upp <span data-o="cuffcm"></span> blir mössan ungefär <span data-o="hcm"></span> hög.</p></div>
+    <div lang="en"><ol><li>Cast on <b><span data-o="N"></span> stitches</b> with the yarn held double. Keep it loose, because the edge has to go over your head.</li><li>Join in the round. Check that the stitches haven't twisted around the needle, because you can't fix that later. Put the ordinary marker where the round starts.</li><li>Work knit 1, purl 1, round and round, until it measures <b data-o="startcm"></b>. This takes a while.</li></ol><p>The crown adds roughly <span data-o="crowncm"></span>. When you then fold up <span data-o="cuffcm"></span>, the cap is about <span data-o="hcm"></span> high.</p></div>
   </div>
   <div class="half drawing" id="fold"></div>
   <div class="full tip flow">
-    <div lang="sv"><h3>Prova den innan du minskar</h3><ul><li>Vik upp <span data-o="cuffcm"></span> och ta på dig mössan med stickorna kvar. Når huvudet nästan upp till stickorna behöver den 1 eller 2&nbsp;cm till. Är det mycket tom mössa ovanför huvudet får du repa lite.</li><li>Väg garnet också. Du behöver minst 20&nbsp;g till toppen.</li></ul></div>
-    <div lang="en"><h3>Try it on before you decrease</h3><ul><li>Fold up <span data-o="cuffcm"></span> and put it on, needles and all. If your head nearly reaches the needles, it needs another 1 or 2&nbsp;cm. If there's a lot of empty cap above your head, rip back a bit.</li><li>Weigh the yarn too. You need at least 20&nbsp;g for the crown.</li></ul></div>
+    <div lang="sv"><h3>Prova den innan du minskar</h3><ul><li>Vik upp <span data-o="cuffcm"></span> och ta på dig mössan med stickorna kvar. Når huvudet nästan upp till stickorna behöver den 1 eller 2&nbsp;cm till. Är det mycket tom mössa ovanför huvudet får du repa lite.</li><li>Väg garnet också. Du behöver minst 20&nbsp;g till toppen. Har du mindre hittar du råd efter steg 6.</li></ul></div>
+    <div lang="en"><h3>Try it on before you decrease</h3><ul><li>Fold up <span data-o="cuffcm"></span> and put it on, needles and all. If your head nearly reaches the needles, it needs another 1 or 2&nbsp;cm. If there's a lot of empty cap above your head, rip back a bit.</li><li>Weigh the yarn too. You need at least 20&nbsp;g for the crown. If you have less, there's advice after step 6.</li></ul></div>
   </div>
 </div></section>
 
 <section class="band sea twilight"><div class="grid">
-  <h2 class="full numbered"><span class="tag">3</span><span><span lang="sv">Markera de fyra linjerna</span><span lang="en">Mark the four lines</span></span></h2>
+  <h2 class="full numbered"><span class="tag">3</span><span><span lang="sv">Märk ut var du ska minska</span><span lang="en">Mark where to decrease</span></span></h2>
   <div class="half flow">
-    <div lang="sv"><p>Sätt en låsbar markör i var och en av maskorna <b data-o="marks"></b>. Den ska sitta <b>i själva maskan</b>, inte på stickan mellan två.</p><p>Kolla att alla fyra är <b>räta</b>. Har någon hamnat i en avig har du räknat fel, så börja om från varvets början.</p><p>Linjerna ligger en bit från varvets början, för det är krångligt att minska precis där varven möts.</p></div>
-    <div lang="en"><p>Put a locking marker in each of stitches <b data-o="marks"></b>. It goes <b>in the stitch itself</b>, not on the needle between two.</p><p>Check that all four are <b>knit</b> stitches. If one has landed in a purl you've miscounted, so start again from the beginning of the round.</p><p>The lines sit a little way from the start of the round, because decreasing right where the rounds meet is fiddly.</p></div>
+    <div lang="sv"><p>Nu är det dags för toppen. Du ska minska längs fyra raka linjer, och först märker du ut dem.</p><p>Räkna maskorna från varvets början och sätt en låsbar markör i nummer <b data-o="marks"></b>. Den ska sitta <b>i själva maskan</b>, inte på stickan mellan två.</p><p>Kolla att alla fyra är <b>räta</b>. Har någon hamnat i en avig har du räknat fel, så börja om från varvets början. Det är värt att göra det nu.</p></div>
+    <div lang="en"><p>Now for the crown. You'll be decreasing along four straight lines, and first you mark where they go.</p><p>Count the stitches from the start of the round and put a locking marker in numbers <b data-o="marks"></b>. It goes <b>in the stitch itself</b>, not on the needle between two.</p><p>Check that all four are <b>knit</b> stitches. If one has landed in a purl you've miscounted, so start again from the beginning of the round. It's worth doing now.</p></div>
   </div>
   <div class="half drawing" id="ring"></div>
 </div></section>
 
 <section class="band sheet"><div class="grid">
-  <h2 class="full numbered"><span class="tag">4</span><span><span lang="sv">Minska så att linjerna blir raka</span><span lang="en">Decrease so the lines stay straight</span></span></h2>
-  <p class="wide"><span lang="sv">Stanna <b>1 maska före</b> den markerade. Maskorna i bilderna är den före (1), den markerade (2) och den efter (3).</span><span lang="en">Stop <b>1 stitch before</b> the marked one. In the drawings, 1 is the stitch before, 2 is the marked one and 3 is the one after.</span></p>
+  <h2 class="full numbered"><span class="tag">4</span><span><span lang="sv">Så här minskar du</span><span lang="en">How to decrease</span></span></h2>
+  <p class="wide"><span lang="sv">Läs igenom det här innan du börjar. Själva minskandet kommer i steg 5. När det är dags stickar du fram till <b>1 maska före</b> den markerade och stannar där. I bilderna är 1 maskan före, 2 den markerade och 3 maskan efter.</span><span lang="en">Read this through before you start. The decreasing itself comes in step 5. When you get there, knit until you're <b>1 stitch before</b> the marked one and stop. In the drawings, 1 is the stitch before, 2 is the marked one and 3 is the one after.</span></p>
   <div class="third flow drawing step"><div id="s1"></div><p><span lang="sv"><b>Lyft 1 och 2 tillsammans</b> till höger sticka, som när du stickar två räta tillsammans.</span><span lang="en"><b>Slip 1 and 2 together</b> onto the right needle, the way you would for knit 2 together.</span></p></div>
   <div class="third flow drawing step"><div id="s2"></div><p><span lang="sv"><b>Sticka 3 rät.</b></span><span lang="en"><b>Knit 3.</b></span></p></div>
   <div class="third flow drawing step"><div id="s3"></div><p><span lang="sv"><b>Dra 1 och 2 över</b> den nya maskan. Den markerade ska hamna överst, i mitten.</span><span lang="en"><b>Pass 1 and 2 over</b> the new stitch. The marked one should end up on top, in the middle.</span></p></div>
-  <p class="wide"><span lang="sv">Gör det vid alla fyra markörerna, så har varvet blivit 8 maskor kortare. Flytta upp markören i den nya maskan varje gång, annars är det lätt att tappa bort linjen.</span><span lang="en">Do that at all four markers and the round is 8 stitches shorter. Move the marker up into the new stitch each time, or it's easy to lose the line.</span></p>
+  <p class="wide"><span lang="sv">Tre maskor har blivit en. Flytta upp markören i den nya maskan direkt, annars är det lätt att tappa bort linjen. När du har gjort likadant vid alla fyra markörerna är varvet 8 maskor kortare.</span><span lang="en">Three stitches have become one. Move the marker up into the new stitch straight away, or it's easy to lose the line. Once you've done the same at all four markers, the round is 8 stitches shorter.</span></p>
   <div class="half flow">
-    <div lang="sv"><h3>Det ska se ut så här</h3><p>Efter vartannat minskningsvarv är maskorna intill linjen räta, och då ligger tre räta bredvid varandra. Det ser fel ut, men det stämmer.</p><p>Den markerade maskan stickar du alltid rät.</p></div>
-    <div lang="en"><h3>It should look like this</h3><p>After every other decrease round the stitches next to the line are knits, so you get three knits in a row. It looks wrong, but it's right.</p><p>You always knit the marked stitch.</p></div>
+    <div lang="sv"><h3>Det ska se ut så här</h3><p>Efter vartannat minskningsvarv är maskorna intill linjen räta, och då ligger tre räta bredvid varandra. Det ser fel ut, men det stämmer, så repa inte.</p><p>Den markerade maskan stickar du alltid rät.</p></div>
+    <div lang="en"><h3>It should look like this</h3><p>After every other decrease round the stitches next to the line are knits, so you get three knits in a row. It looks wrong, but it's right, so don't rip it out.</p><p>You always knit the marked stitch.</p></div>
   </div>
   <div class="half drawing" id="chart"></div>
 </div></section>
 
 <section class="band sea midnight"><div class="grid">
   <h2 class="full numbered"><span class="tag">5</span><span><span lang="sv">Toppen, varv för varv</span><span lang="en">The crown, round by round</span></span></h2>
-  <p class="wide"><span lang="sv">På varven där det står <b>Minska</b> gör du som i steg 4 vid alla fyra markörerna. <b>Rakt</b> betyder rätt på de räta och avigt på de aviga. Siffran till höger är hur många maskor du ska ha efter varvet. När det blir trångt på rundstickan byter du till strumpstickor.</span><span lang="en">On the rounds marked <b>Decrease</b>, do step 4 at all four markers. <b>Plain</b> means knit the knits and purl the purls. The number on the right is how many stitches you should have after the round. When the circular needle gets too tight, switch to the double-pointed ones.</span></p>
+  <div class="wide flow">
+    <div lang="sv"><p>Börja med varv 1 och bocka av varje varv när det är klart. Då fälls det undan, så att nästa varv alltid ligger först. Sidan kommer ihåg var du är tills du kommer tillbaka.</p><p><b>Rakt</b> betyder att du stickar rätt på de räta och avigt på de aviga hela varvet. <b>Minska</b> är samma sak, men med minskningen från steg 4 vid varje markör.</p><p>Siffran till höger är hur många maskor du ska ha när varvet är slut. När det blir trångt på rundstickan byter du till strumpstickor.</p></div>
+    <div lang="en"><p>Start with round 1 and tick off each round when it's done. It folds away, so the next round is always first. The page remembers where you are until you come back.</p><p><b>Plain</b> means knit the knits and purl the purls, all the way round. <b>Decrease</b> is the same, but with the decrease from step 4 at every marker.</p><p>The number on the right is how many stitches you should have when the round is finished. When the circular needle gets too tight, switch to the double-pointed ones.</p></div>
+  </div>
   <h3 id="prog" class="full" aria-live="polite"></h3>
-</div><div class="grid rounds" id="rows" style="padding-top:var(--apart)"></div></section>
+</div>
+<details class="past" id="past"><summary class="grid"><span class="full" id="pastword"></span></summary><div class="grid rounds" id="pastrows"></div></details>
+<div class="grid rounds" id="rows"></div></section>
 
 <section class="band sheet"><div class="grid">
   <h2 class="full numbered"><span class="tag">6</span><span><span lang="sv">Avsluta</span><span lang="en">Finish</span></span></h2>
   <div class="wide">
-    <ol lang="sv"><li>Ta bort markörerna och sticka 2 räta tillsammans hela varvet. Då har du <b>8 maskor</b> kvar.</li><li>Klipp av garnet, dra båda trådarna genom maskorna och dra åt ordentligt. Fäst på insidan.</li><li>Uppläggningstråden fäster du på utsidan av kanten, så göms den när du viker upp.</li><li>Tvätta mössan för hand i svalt vatten, forma den och låt den torka platt. Ta det lugnt, för varmt vatten och gnuggande kan filta ullen.</li></ol>
-    <ol lang="en"><li>Take out the markers and knit 2 together all the way round. That leaves <b>8 stitches</b>.</li><li>Cut the yarn, draw both strands through the stitches and pull it properly tight. Fasten off on the inside.</li><li>Weave the cast-on tail in on the outside of the edge, and the cuff will hide it.</li><li>Wash the cap by hand in cool water, shape it and dry it flat. Go easy, because hot water and rubbing can felt the wool.</li></ol>
+    <ol lang="sv"><li>Nu är det nästan klart. Ta bort markörerna och sticka 2 räta tillsammans hela varvet, så har du <b>8 maskor</b> kvar.</li><li>Klipp av garnet och lämna en bit att fästa med. Dra båda trådarna genom maskorna med stoppnålen, dra åt ordentligt och fäst på insidan.</li><li>Uppläggningstråden fäster du på utsidan av kanten, så göms den när du viker upp.</li><li>Tvätta mössan för hand i svalt vatten, forma den och låt den torka platt. Ta det lugnt, för varmt vatten och gnuggande kan filta ullen. När den är torr viker du upp kanten, och sedan är det bara att ta på den.</li></ol>
+    <ol lang="en"><li>You're nearly there. Take out the markers and knit 2 together all the way round. That leaves <b>8 stitches</b>.</li><li>Cut the yarn and leave a tail to fasten with. Draw both strands through the stitches with the darning needle, pull it properly tight and fasten off on the inside.</li><li>Weave the cast-on tail in on the outside of the edge, and the cuff will hide it.</li><li>Wash the cap by hand in cool water, shape it and dry it flat. Go easy, because hot water and rubbing can felt the wool. Once it's dry, fold up the cuff and put it on.</li></ol>
   </div>
 </div>
 <div class="grid" style="padding-block:var(--section) var(--apart)"><h2 class="full"><span lang="sv">Om det blir fel</span><span lang="en">If it goes wrong</span></h2></div>
 <dl class="grid faults">
-  <div><dt class="third"><span lang="sv">Fel antal maskor</span><span lang="en">Wrong number of stitches</span></dt><dd><span lang="sv">Räkna mellan markörerna. Det ska vara lika många överallt, så om en del har fler än de andra har du missat en minskning intill den.</span><span lang="en">Count between the markers. It should be the same everywhere, so if one part has more than the others you've missed a decrease next to it.</span></dd></div>
+  <div><dt class="third"><span lang="sv">Fel antal maskor</span><span lang="en">Wrong number of stitches</span></dt><dd><span lang="sv">Räkna mellan markörerna. Det ska vara lika många överallt, så om en del har fler än de andra har du missat en minskning i någon av dess ändar.</span><span lang="en">Count between the markers. It should be the same everywhere, so if one part has more than the others you've missed a decrease at one end of it.</span></dd></div>
   <div><dt class="third"><span lang="sv">Linjen lutar</span><span lang="en">The line leans</span></dt><dd><span lang="sv">Då låg den markerade maskan inte i mitten. Repa till där linjen senast var rak, och kolla att den markerade är nummer 2 av de tre.</span><span lang="en">The marked stitch wasn't in the middle. Rip back to where the line was last straight, and check that the marked stitch is number 2 of the three.</span></dd></div>
   <div><dt class="third"><span lang="sv">Bara en tråd följde med</span><span lang="en">You only caught one strand</span></dt><dd><span lang="sv">Plocka upp den andra tråden direkt. De två räknas alltid som en maska.</span><span lang="en">Pick up the other strand straight away. The two of them always count as one stitch.</span></dd></div>
   <div><dt class="third"><span lang="sv">Garnet tar slut</span><span lang="en">You're running out of yarn</span></dt><dd><span lang="sv">Repa upp provlappen och använd den. Du kan också göra uppviket 1 eller 2&nbsp;cm smalare, och då börjar du minska lika mycket tidigare.</span><span lang="en">Unravel the swatch and use that. You can also make the cuff 1 or 2&nbsp;cm narrower, and start decreasing that much sooner.</span></dd></div>
@@ -267,8 +280,8 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 <section class="band sea abyss"><div class="grid">
   <h2 class="full"><span lang="sv">Dykarnas röda mössa</span><span lang="en">The divers' red cap</span></h2>
   <div class="half flow">
-    <div lang="sv"><p>Mössan kommer från hjälmdykarna. Under kopparhjälmen höll den huvudet varmt och håret borta från ögonen och ventilen, och en dykhandbok från 1935 rekommenderar någon sorts mössa vid långa stopp.</p><p>Varför den är röd vet man inte säkert. En vanlig förklaring är att dykaren satt på däck i sin tunga utrustning och behövde synas för den som körde kranen. En annan historia handlar om fångar i Toulon.</p></div>
-    <div lang="en"><p>The cap comes from the helmet divers. Under the copper helmet it kept the head warm and the hair out of the eyes and the valve, and a diving manual from 1935 recommends some sort of cap for long stops.</p><p>Nobody knows for certain why it's red. A common explanation is that the diver sat on deck in all that heavy gear and had to be seen by whoever was running the crane. Another story is about prisoners in Toulon.</p></div>
+    <div lang="sv"><p>Medan mössan torkar kan du läsa om var den kommer ifrån. Den började hos hjälmdykarna. Under kopparhjälmen höll den huvudet varmt och håret borta från ögonen och ventilen, och en dykhandbok från 1935 rekommenderar någon sorts mössa vid långa stopp.</p><p>Varför den är röd vet man inte säkert. En vanlig förklaring är att dykaren satt på däck i sin tunga utrustning och behövde synas för den som körde kranen. En annan historia handlar om fångar i Toulon.</p></div>
+    <div lang="en"><p>While yours dries, here's where the cap comes from. It started with the helmet divers. Under the copper helmet it kept the head warm and the hair out of the eyes and the valve, and a diving manual from 1935 recommends some sort of cap for long stops.</p><p>Nobody knows for certain why it's red. A common explanation is that the diver sat on deck in all that heavy gear and had to be seen by whoever was running the crane. Another story is about prisoners in Toulon.</p></div>
   </div>
   <div class="half drawing"><svg viewBox="0 0 320 248" id="diver" role="img"><g transform="translate(0 -36)">
     <path d="M22 262Q24 214 66 204H154Q196 214 198 262z" fill="var(--brass)"/><path d="M110 204H154Q196 214 198 262H130z" fill="var(--brass-shade)"/>
@@ -326,10 +339,10 @@ const WORDS={
     counted:t=>`${t} maskor`,castOn:n=>`lägg upp ${n}`,
     unstretched:'10 cm, utan att töja',columns:'13 räta maskor × 2 = 26',
     crown:'topp',knitted:'stickat',fold:['vik ut','och upp'],done:'färdig',
-    start:'varvets början',stitch:'maska ',stitches:n=>`${n} maskor`,between:'mellan varje',
+    start:'varvets början',stitch:'maska ',stitches:n=>`${n} maskor`,between:'från en till nästa',
     fresh:'ny rät',slipped:'lyfta',behind:['1 och 3 ligger','bakom'],
     round:'varv ',dec:'Minska',plain:'Rakt',knit:'rät',purl:'avig',marked:'markerad maska',
-    prog:(n,t)=>`${n} av ${t} varv klara`,all:'Alla varv är klara. Vidare till steg 6.',
+    prog:(n,t)=>`${n} av ${t} varv klara`,showPast:n=>n===1?'Visa varvet som är klart':`Visa de ${n} varven som är klara`,hidePast:'Fäll undan de färdiga varven',all:'Alla varv är klara. Vidare till steg 6.',
     less:{c:'Minska omkretsen',h:'Minska höjden'},more:{c:'Öka omkretsen',h:'Öka höjden'},
     hat:'Mössan sedd snett uppifrån med fyra raka minskningslinjer',diver:'Dykarhjälm av koppar bredvid en röd stickad mössa'
   },
@@ -344,28 +357,31 @@ const WORDS={
     counted:t=>`${t} stitches`,castOn:n=>`cast on ${n}`,
     unstretched:'10 cm, not stretched',columns:'13 knit stitches × 2 = 26',
     crown:'crown',knitted:'as knitted',fold:['fold out','and up'],done:'finished',
-    start:'start of round',stitch:'stitch ',stitches:n=>`${n} stitches`,between:'between each',
+    start:'start of round',stitch:'stitch ',stitches:n=>`${n} stitches`,between:'from one to the next',
     fresh:'new knit',slipped:'slipped',behind:['1 and 3 sit','behind'],
     round:'round ',dec:'Decrease',plain:'Plain',knit:'knit',purl:'purl',marked:'marked stitch',
-    prog:(n,t)=>`${n} of ${t} rounds done`,all:'All the rounds are done. On to step 6.',
+    prog:(n,t)=>`${n} of ${t} rounds done`,showPast:n=>n===1?'Show the round you have done':`Show the ${n} rounds you have done`,hidePast:'Fold the finished rounds away',all:'All the rounds are done. On to step 6.',
     less:{c:'Smaller head size',h:'Lower height'},more:{c:'Larger head size',h:'Greater height'},
     hat:'The cap seen from above at an angle, with four straight decrease lines',diver:'Copper diving helmet beside a red knitted cap'
   }
 };
 {
 const $=i=>document.getElementById(i),all=q=>document.querySelectorAll(q),KEY='fiskarmossa-v1';
-const START={t:0,c:'62',h:'21',b:0,done:[]};
+const START={t:0,c:'62',h:'21',b:0,done:{}};  // done: the rounds ticked off, for each size by itself
 let s={...START},R=null,W,rot=Math.PI/4;
 const num=x=>parseFloat(String(x).replace(',','.')),show=x=>String(+x.toFixed(1)).replace('.',W.comma);
 const lowest=C=>Math.ceil(C*.27),okC=C=>C>=40&&C<=70,okH=(C,H)=>H>=lowest(C)&&H<=32;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&okC(num(d.c))&&okH(num(d.c),num(d.h)))Object.assign(s,d)}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&okC(num(d.c))&&okH(num(d.c),num(d.h))){
+  Object.assign(s,d);if(Array.isArray(s.done))s.done={[size()]:s.done};  // the first version kept one list for all sizes
+}}catch(e){}
+function size(){return[s.t,num(s.c),num(s.h),s.b].join('/')}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 
 function render(){
   const C=num(s.c),H=num(s.h);let bad='';
   if(!okC(C))bad=W.badC;else if(!okH(C,H))bad=W.badH(lowest(C));
   $('c').setAttribute('aria-invalid',!okC(C));$('h').setAttribute('aria-invalid',okC(C)&&!okH(C,H));
-  if(!bad){R=plan(C,H,s.b,s.t);R.C=C;R.H=H;save()}
+  if(!bad){R=plan(C,H,s.b,s.t);R.C=C;R.H=H;R.size=size();save()}
   $('msg').textContent=bad?bad+W.still:R.ok?fit(H/C):W.uneven;
   $('msg').style.fontWeight=bad||!R.ok?700:400;
   const v={N:R.N,startcm:R.start+' cm',cuffcm:R.cuff+' cm',crowncm:Math.round(R.crown)+' cm',hcm:show(R.H)+' cm',yarn:`${R.y0}–${R.y1} g`,marks:R.marks.slice(0,3).join(', ')+W.and+R.marks[3]};
@@ -431,10 +447,26 @@ function chart(){
   const y=2+K*cs+24;o+=knit(x0,y-11,3)+T(x0+20,y,W.knit,'start')+purl(x0+68,y-5)+T(x0+84,y,W.purl,'start')+`<rect x="${x0+132}" y="${y-13}" width="16" height="16" fill="var(--wash)" stroke="var(--line)"/>`+T(x0+154,y,W.marked,'start');
   put('chart',358,214,o);
 }
-function prog(){const n=s.done.length,t=R.rows.length;$('prog').textContent=n>=t?W.all:W.prog(n,t)}
+function done(){return s.done[R.size]||[]}
 function rows(){
-  s.done=s.done.filter(i=>i<R.rows.length);
-  $('rows').innerHTML=R.rows.map((x,i)=>`<label class="round third${x.dec?' dec':''}"><input type="checkbox" id="v${i}" data-i="${i}" ${s.done.includes(i)?'checked':''}><span>${i+1}</span><span>${x.dec?W.dec:W.plain}</span><span>${x.n}</span></label>`).join('');prog();
+  $('pastrows').replaceChildren();
+  $('rows').innerHTML=R.rows.map((x,i)=>`<label class="round third${x.dec?' dec':''}"><input type="checkbox" id="v${i}" data-i="${i}" ${done().includes(i)?'checked':''}><span>${i+1}</span><span>${x.dec?W.dec:W.plain}</span><span>${x.n}</span></label>`).join('');
+  sort();
+}
+// what is done goes into the fold, so that the next round is always first
+function sort(){
+  const cards=R.rows.map((_,i)=>$('v'+i).parentElement),past=cards.filter((_,i)=>done().includes(i));
+  $('pastrows').replaceChildren(...past);$('rows').replaceChildren(...cards.filter(c=>!past.includes(c)));
+  $('past').hidden=!past.length;if(!past.length)$('past').open=false;
+  $('prog').textContent=past.length===cards.length?W.all:W.prog(past.length,cards.length);
+  nameFold();
+}
+function nameFold(){$('pastword').textContent=$('past').open?W.hidePast:W.showPast(done().length)}
+function tick(e){
+  const i=+e.target.dataset.i,on=e.target.checked;
+  s.done[R.size]=on?[...done(),i]:done().filter(x=>x!==i);save();sort();
+  const next=on?$('rows').querySelector('input'):e.target;
+  (next||$('past').querySelector('summary')).focus({preventScroll:true});
 }
 function draw(){
   if(!R)return;const c=$('hat'),w=c.clientWidth,Q=c.clientHeight,dp=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=w*dp;c.height=Q*dp;g.scale(dp,dp);
@@ -473,11 +505,11 @@ all('[data-lang]').forEach(b=>b.onclick=()=>{
   const u=new URL(location);u.searchParams.set('lang',l);history.replaceState(null,'',u);speak(l);
 });
 const set=(k,v)=>{s[k]=v;render()};
-['c','h'].forEach(k=>$(k).addEventListener('input',()=>{s.done=[];set(k,$(k).value)}));
-all('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,v=num(s[k]),n=show((isNaN(v)?num(START[k]):v)+ +b.dataset.d);$(k).value=n;s.done=[];set(k,n)});
-all('[data-t]').forEach(e=>e.onclick=()=>{const n=+e.dataset.t;if(n===s.t)return;s.t=n;s.done=[];const C=num(s.c);if(okC(C)){s.h=String(Math.round(C*STYLES[n].h));$('h').value=s.h}render()});
-all('[data-b]').forEach(e=>e.onclick=()=>{const i=+e.dataset.b;if(i!==s.b)s.done=[];set('b',i)});
-$('rows').onchange=e=>{const i=+e.target.dataset.i;s.done=e.target.checked?[...s.done,i]:s.done.filter(x=>x!==i);prog();save()};
+['c','h'].forEach(k=>$(k).addEventListener('input',()=>set(k,$(k).value)));
+all('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,v=num(s[k]),n=show((isNaN(v)?num(START[k]):v)+ +b.dataset.d);$(k).value=n;set(k,n)});
+all('[data-t]').forEach(e=>e.onclick=()=>{const n=+e.dataset.t;if(n===s.t)return;s.t=n;const C=num(s.c);if(okC(C)){s.h=String(Math.round(C*STYLES[n].h));$('h').value=s.h}render()});
+all('[data-b]').forEach(e=>e.onclick=()=>set('b',+e.dataset.b));
+$('rows').onchange=$('pastrows').onchange=tick;$('past').ontoggle=nameFold;
 let px=null;const hat=$('hat');
 hat.onpointerdown=e=>{px=e.clientX;hat.setPointerCapture(e.pointerId)};
 hat.onpointermove=e=>{if(px!==null){rot+=(e.clientX-px)/110;px=e.clientX;draw()}};

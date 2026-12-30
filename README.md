@@ -28,6 +28,11 @@ uses them. The exceptions are the stitching and the shapes inside drawings.
   Familjen Grotesk for what is read, in five sizes: 56 (44 on a phone), 32, 20, 17, 14. Words in
   drawings stay at 14 however wide the drawing is.
 
+## What it remembers
+
+Sizes, language and the rounds ticked off are kept in the reader's own browser and sent nowhere.
+The ticks are kept for each size by itself, so a slip on the size does not lose them.
+
 ## Changing it
 
 Every text is written twice, side by side: `lang="sv"` and `lang="en"` in the page, and `WORDS` in

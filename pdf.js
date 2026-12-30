@@ -43,7 +43,7 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
   doc.setLanguage(lang);
 
   /* Words */
-  const skipped = e => (e.lang && e.lang !== lang) || e.classList.contains('screen') || e.classList.contains(plan.tube ? 'crowned' : 'sleeve') || ['BUTTON', 'DETAILS', 'CANVAS'].includes(e.tagName);
+  const skipped = e => (e.lang && e.lang !== lang) || e.classList.contains('screen') || e.classList.contains(plan.tube ? 'crowned' : 'sleeve') || ['BUTTON', 'CANVAS'].includes(e.tagName);
   function pieces(node, look = {}) {
     if (node.nodeType === Node.TEXT_NODE) return [{ ...look, text: node.textContent.replace(/[ \t\n]+/g, ' ') }];
     if (node.nodeType !== Node.ELEMENT_NODE || skipped(node)) return [];
@@ -159,8 +159,8 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
     switch (e.tagName) {
       case 'UL': case 'OL': return list(e, width);
       case 'H2': return heading(e, width);
-      case 'H3': case 'DT': return text(e, width, 'sub');
-      case 'P': case 'DD': return e.classList.contains('note') ? text(e, width, 'note', { colour: COLOUR.soft }) : text(e, width);
+      case 'H3': case 'SUMMARY': return text(e, width, 'sub');
+      case 'P': return e.classList.contains('note') ? text(e, width, 'note', { colour: COLOUR.soft }) : text(e, width);
       default: return inside(e, width);
     }
   }
@@ -189,7 +189,7 @@ export default async function makePdf({ plan, sizes, words, lang, hat }) {
   function rowsOf(grid) {
     if (grid.id === 'rows') return [{ cells: [{ at: 0, block: rounds() }], title: false }];
     const rows = []; let used = 12;
-    const cells = [...grid.children].flatMap(e => e.parentElement.tagName === 'DL' && !skipped(e) ? [[e.children[0], 4], [e.children[1], 8]] : [[e, span(e)]]);
+    const cells = [...grid.children].map(e => [e, span(e)]);
     for (const [e, columns] of cells) {
       const reading = e.classList.contains('wide') && columns === 12 ? 9 : columns;
       const made = block(e, reading * COLUMN + (reading - 1) * GUTTER);

@@ -166,10 +166,20 @@ header{position:relative;z-index:1}  /* on the sky, above the ship */
 .more-rounds.full{text-align:center}
 .more-rounds{min-height:var(--press);padding:0;border:0;background:none;font:var(--note);color:var(--soft);text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
+/* more to read, for the one who wants it: the question shows, the answer opens */
+.extra>summary{display:block;padding-block:calc((var(--press) - 1.25rem)/2);font:var(--note);color:var(--soft);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.extra>summary::-webkit-details-marker{display:none}
+.extra>summary::before{content:"+";display:inline-block;width:1.5ch;font-weight:700}
+.extra[open]>summary::before{content:"\2212"}
+.extra>summary~*+*{margin-top:var(--apart)}
+.flow>[lang]>.extra+.extra{margin-top:0}
+.tip.extra>summary{padding-block:0;font:var(--sub);color:var(--ink);text-decoration:none}
+
 /* a fault and what to do */
-.faults>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-top:var(--hair) solid var(--line);padding-top:var(--apart)}
-.faults{row-gap:var(--apart)}.faults dt{font-weight:700}.faults dd{grid-column:span 8}
-@media(max-width:720px){.faults>div{row-gap:var(--joined)}.faults dd{grid-column:1/-1}.more{margin-top:calc(var(--joined) - var(--group))}}
+.faults>.extra{border-top:var(--hair) solid var(--line)}
+.faults>.extra>summary{padding-block:calc((var(--press) - 1.75rem)/2);font:var(--text);font-weight:700;color:var(--ink);text-decoration:none}
+.faults>.extra>p{padding-bottom:var(--apart)}
+@media(max-width:720px){.more{margin-top:calc(var(--joined) - var(--group))}}
 
 /* a drawing: the shapes follow the column, the words stay 14 (--k undoes the scaling) */
 .drawing svg{display:block;width:100%;height:auto}

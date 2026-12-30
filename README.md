@@ -3,7 +3,7 @@
 A knitting pattern, in Swedish and English, for a red ribbed fisherman's cap. Enter head size and
 height, and the page works out the cast-on, the markers and every round of the crown.
 
-Open it at https://mmichelli.github.io/fishermans-cap/. `?lang=sv` or `?lang=en` links straight to
+Open it at https://fishermans-cap.michelli.no/. `?lang=sv` or `?lang=en` links straight to
 one language; otherwise it follows what was chosen last, and then the browser.
 
 GitHub Pages serves the files as they are, with no build:

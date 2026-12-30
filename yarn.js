@@ -2,7 +2,7 @@
 
 import { BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3 } from './vendor/three-0.188.0.min.js';
 
-const { sin, cos, PI, min, max } = Math;
+const { sin, cos, asin, PI, min, max } = Math;
 export const STITCH = 10 / 27.5, ROUND = 1 / 3.4;  // how wide and how high a loop is drawn before it is fitted, in cm
 
 // the same "random" numbers every time, so that the cap does not change from one picture to the next
@@ -89,30 +89,62 @@ export function block(wide, tall, edge, foot) {
   return turned(p);
 }
 // The needles hold the round that is being knitted; the yarn runs from there to the ball.
+// The knitter sits in front: one tip of the circular needle comes in from each side, they cross in the stitch
+// that is being knitted, and the knitting turns under them. A round that is too small for the circular needle
+// sits on four double-pointed needles, and a fifth one does the knitting.
+const TIP = 9, PIN = 20;
+export const TIGHT = 34;  // cm around: less than this does not go on the circular needle
+// how far a tip turns in from the edge of the round, so that the stitches nearest the point lie along it
+export const lean = r => 2 * PI * r < TIGHT ? 0 : .9 * asin(min(1, TIP / 2 / r));
+export const span = r => 2 * PI * r < TIGHT ? PIN - 1.3 : TIP - 1.3;
+function needle(long) {
+  const all = new Group(), stick = new Mesh(new CylinderGeometry(.17, .17, long - 1.1, 16), BIRCH), point = new Mesh(new ConeGeometry(.17, 1.1, 16), BIRCH);
+  point.position.y = long / 2; all.add(stick, point); return all;
+}
 export class Work extends Group {
   constructor() {
     super();
-    this.cord = new Mesh(new TorusGeometry(1, .012, 8, 96), CORD); this.cord.rotation.x = PI / 2;
-    const tip = new Group(), stick = new Mesh(new CylinderGeometry(.17, .17, 8, 16), BIRCH), point = new Mesh(new ConeGeometry(.17, 1.1, 16), BIRCH); point.position.y = 4.55; tip.add(stick, point);
-    this.tips = [tip, tip.clone()];
+    this.cord = new Mesh(new BufferGeometry(), CORD);
+    const tip = needle(TIP), pin = needle(PIN - 1.1), back = pin.children[1].clone(); back.position.y *= -1; back.rotation.z = PI; pin.add(back);
+    this.tips = [tip, tip.clone()]; this.pin = pin; this.four = new Group(); this.four.add(...[0, 1, 2, 3].map(() => pin.clone()));
     const roll = dice(5), hoop = new TorusGeometry(1, .055, 6, 40), turnTo = new Matrix4(), many = 110;
     this.ball = new InstancedMesh(hoop, WOOL, many); hoop.setAttribute('color', plain(hoop, [.62, .62, .62]));
     for (let i = 0; i < many; i++) { const s = .9 + .08 * i / many; turnTo.makeRotationFromEuler(new Mesh().rotation.set(roll() * PI, roll() * PI, roll() * PI)); turnTo.scale(new Vector3(s, s, s)); this.ball.setMatrixAt(i, turnTo); }
-    this.thread = new Mesh(new BufferGeometry(), WOOL);
-    this.add(this.cord, ...this.tips, this.ball, this.thread);
+    this.threads = [new Mesh(new BufferGeometry(), WOOL), new Mesh(new BufferGeometry(), WOOL)];  // the yarn is held double
+    this.add(this.cord, ...this.tips, this.pin, this.four, this.ball, ...this.threads);
     this.traverse(m => { m.castShadow = true; });
   }
   dye(colour) { for (let i = 0; i < this.ball.count; i++) this.ball.setColorAt(i, colour); this.ball.instanceColor.needsUpdate = true; }
+  // "lift" is how much the far ends of the needles rise, "turned" how far the knitting has turned under them, both
+  // in radians; "over" is the knitting the yarn lies on before it hangs free, as [r, z] from the needles outwards;
   // "left" is how much yarn there is left, from 1 to 0
-  put({ r, z, a, left, place, floor, colour }) {
-    const at = new Vector3(r * sin(a), z, r * cos(a)), size = 3.7 * (.12 + .88 * left) ** (1 / 3);
-    this.cord.position.y = z; this.cord.scale.set(r + .05, r + .05, 14);
-    this.tips.forEach((tip, i) => { const way = i ? 1 : -1; tip.position.set(at.x, z, at.z); tip.rotation.set(0, a, 0); tip.rotateZ(way * (PI / 2 - .22)); tip.translateY(-3.4); tip.translateZ(.25 + .2 * i); });
+  put({ r, z, lift, turned, over, left, place, floor, colour }) {
+    const at = new Vector3(0, z, r), pins = 2 * PI * r < TIGHT, size = 3.7 * (.12 + .88 * left) ** (1 / 3);
+    // a needle from one side: its point a little past the stitch, the rest of it out to that side
+    const hold = (stick, way, long, turn) => { stick.position.copy(at); stick.rotation.set(0, way * turn, 0); stick.rotateZ(way * (PI / 2 + lift)); stick.translateY(1.3 - long / 2); stick.translateZ(way > 0 ? .4 : .1); stick.updateMatrix(); };
+    for (const tip of this.tips) tip.visible = !pins; this.cord.visible = !pins; this.pin.visible = this.four.visible = pins;
+    if (pins) {
+      hold(this.pin, 1, PIN, 0); this.four.rotation.y = turned;
+      this.four.children.forEach((stick, i) => { const a = i * PI / 2 + PI / 4, half = .82 * r; stick.position.set(half * sin(a), z + .1 + .34 * (i % 2), half * cos(a)); stick.rotation.set(0, a, PI / 2); });
+    } else {
+      this.tips.forEach((tip, i) => hold(tip, i ? 1 : -1, TIP, lean(r)));
+      // the cord leaves the back end of one tip, goes round behind with the stitches on it, and comes back to the other
+      const ends = this.tips.map(tip => [-TIP / 2 + .5, -TIP / 2 - 1.2].map(y => new Vector3(0, y, 0).applyMatrix4(tip.matrix)));
+      const from = min(2.6, Math.atan2(ends[1][1].x, ends[1][1].z) + .45), round = [];
+      for (let a = from; a <= 2 * PI - from + .001; a += (2 * PI - 2 * from) / 40) round.push(new Vector3((r + .05) * sin(a), z, (r + .05) * cos(a)));
+      this.cord.geometry.dispose(); this.cord.geometry = new TubeGeometry(new CatmullRomCurve3([...ends[1], ...round, ...ends[0].reverse()], false, 'centripetal'), 160, .055, 6);
+    }
     const home = new Vector3(place.r * sin(place.a), floor + size, place.r * cos(place.a)); this.ball.position.copy(home); this.ball.scale.setScalar(size);
-    const out = new Vector3(sin(a), 0, cos(a)), end = home.clone().setY(floor + size * 1.85);
-    const drop = (part, away) => at.clone().lerp(end, part).addScaledVector(out, away).setY(z + (end.y - z) * part ** .7);
-    const curve = new CatmullRomCurve3([at, at.clone().addScaledVector(out, 1).setY(z - .3), drop(.3, 2), drop(.7, 1.2), end]);
-    this.thread.geometry.dispose(); this.thread.geometry = new TubeGeometry(curve, 48, .085, 7);
-    this.thread.geometry.setAttribute('color', plain(this.thread.geometry, colour.toArray().map(v => .7 * v)));
+    // the yarn comes from the stitch that was knitted last, on the right needle, and lies on the knitting as far as that goes
+    const end = home.clone().setY(floor + size * 1.85), far = over.at(-1)?.[0] ?? r;
+    this.threads.forEach((thread, i) => {
+      const start = at.clone().add(new Vector3(.45 + .12 * i, .2, .45)), last = end.clone().add(new Vector3(.3 * i - .15, 0, 0));
+      const lying = over.map(([wide, high]) => { const a = place.a * (wide - r) / (far - r || 1) + .03 * i; return new Vector3((wide + .3) * sin(a), high + .3, (wide + .3) * cos(a)); });
+      const from = lying.at(-1) ?? start, out = new Vector3(from.x, 0, from.z).normalize();
+      const drop = (part, away) => from.clone().lerp(last, part).addScaledVector(out, away).setY(from.y + (last.y - from.y) * part ** .7);
+      const curve = new CatmullRomCurve3([start, ...lying, from.clone().addScaledVector(out, 1).setY(from.y - .3), drop(.3, 2 - .25 * i), drop(.7, 1.2), last], false, 'centripetal');
+      thread.geometry.dispose(); thread.geometry = new TubeGeometry(curve, 64, .06, 7);
+      thread.geometry.setAttribute('color', plain(thread.geometry, colour.toArray().map(v => .7 * v)));
+    });
   }
 }

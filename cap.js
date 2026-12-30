@@ -8,9 +8,9 @@ import { Color, DirectionalLight, Group, HemisphereLight, Matrix4, NeutralToneMa
 import { after, before, crownOf, evenly, HEAD, ROUNDS, settle } from './fabric.js';
 import { reach, surface } from './painted.js';
 import { studio, unaided } from './studio.js';
-import { block, board, LOOKS, pool, WOOL, Work } from './yarn.js';
+import { block, board, lean, LOOKS, pool, span, WOOL, Work } from './yarn.js';
 
-const { sin, cos, tan, PI, abs, max, min, sqrt, round, hypot, floor } = Math;
+const { sin, cos, tan, atan, PI, abs, max, min, sqrt, round, hypot, floor } = Math;
 const VIEW = 18 * PI / 180, GAP = 3;  // how far the edge is above the board, on the head
 const FOLDS = 16;  // how many folds the crown bunches up into: a guess
 export const START = { turn: PI / 4, tilt: .36, zoom: 1, x: 0, y: 0 }, NOTHING = -1;
@@ -180,6 +180,26 @@ function gather(view, done) {
   for (const mesh of pools.all) if (mesh.count) for (const [part, size] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) { part.clearUpdateRanges(); part.addUpdateRange(0, size * mesh.count); part.needsUpdate = true; }
 }
 
+// How much the far ends of the needles must rise to stay clear of the knitting under them, in radians.
+// Along the straight part they dip a little, as in the hands; over the top the knitting spreads out under them.
+const DIP = 0, CLEAR = .3;
+function lift(i) {
+  const top = rings[i], inward = top.r * sin(lean(top.r)); let slope = tan(DIP);
+  for (let j = 0; j < i; j++) {
+    const ring = rings[j], wide = ring.r + ring.wave * abs(ring.aside); if (wide <= top.r) continue;
+    const along = inward + sqrt(inward ** 2 + wide ** 2 - top.r ** 2);  // where the needle passes over that round
+    if (along < span(top.r)) slope = max(slope, (ring.z + ring.wave * abs(ring.up) - top.z + CLEAR) / along);
+  }
+  return min(1.1, atan(slope));
+}
+
+// The knitting that spreads out under the needles, where the yarn lies on its way to the ball: a few rounds as [r, z]
+function lyingUnder(i, raised) {
+  const lying = []; let wide = rings[i].r + .4;
+  for (let j = i - 1; j >= 0; j--) { const ring = rings[j], out = ring.r + ring.wave * abs(ring.aside); if (out > wide) { lying.push([out, ring.z + ring.wave * abs(ring.up) + raised]); wide = out + .8; } }
+  return lying;
+}
+
 function render(plan, view, w, h, dots) {
   build(plan, view);
   const { r, wide, low, high, turned } = frame, lens = 2 * tan(VIEW / 2), up = cos(START.tilt), aside = sin(START.tilt), knitting = view.mode === 'knit' && view.fold < 1;
@@ -191,7 +211,9 @@ function render(plan, view, w, h, dots) {
   cap.position.y = knitting && !view.fold ? needles - under.z - (over.z - under.z) * (now % 1) : 0;
   camera.aspect = w / h; camera.position.set(0, middle + far * sin(view.tilt), far * cos(view.tilt)); camera.lookAt(0, middle, 0);
   camera.setViewOffset(w, h, view.x, view.y, w / view.zoom, h / view.zoom);  // a closer look at a part of the picture
-  cap.rotation.y = view.turn; sun.target.position.set(0, middle, 0); sun.position.set(-26, middle + 40, 34); sun.target.updateMatrixWorld();
+  // A knitter works from right to left, and the knitting turns under the needles
+  const spun = knitting && !view.fold ? (done % 1) * 2 * PI * (view.follow ?? 1) : 0;
+  cap.scale.x = -1; cap.rotation.y = view.turn + spun; sun.target.position.set(0, middle, 0); sun.position.set(-26, middle + 40, 34); sun.target.updateMatrixWorld();
   for (const m of shells) reach(m, 0, m.userData.first < turned && !knitting ? Infinity : done);
   for (const m of ghosts) { m.visible = view.mode !== 'knit' && done < Infinity; if (m.visible) reach(m, done, Infinity); }
   if (!PLAIN) { WOOL.sheenColor.set(view.look === 'strain' ? '#8a8a8a' : '#e0564a'); gather(view, done); }
@@ -199,7 +221,7 @@ function render(plan, view, w, h, dots) {
     work.visible = view.mode === 'knit' && view.fold === 0 && done <= rings.at(-1).at + 1;
     if (work.visible) {
       work.rotation.y = view.turn; work.dye(RED);
-      work.put({ r: under.r, z: needles + .15, a: (done % 1) * 2 * PI * (view.follow ?? 1), left: 1 - done / rings.length, place: { a: .4, r: r + 4.4 }, floor: low, colour: RED });
+      work.put({ r: under.r, z: needles + .15, lift: lift(floor(now)) * (1 - now % 1) + lift(min(floor(now) + 1, last)) * (now % 1), turned: spun, over: lyingUnder(floor(now), cap.position.y), left: 1 - done / rings.length, place: { a: .4, r: r + 4.4 }, floor: low, colour: RED });
     }
   }
   renderer.setPixelRatio(dots); renderer.setSize(w, h, false); renderer.render(scene, camera);

@@ -12,8 +12,8 @@ GitHub Pages serves the files as they are, with no build:
 - `style.css` every value and part; `style.html` shows them, read live from the style sheet
 - `sea.js` the sets, with three.js: the sky, the waves and the animals. `ship.js` builds the ship room by
   room, `models.js` has the paint and the parts, and `studio.js` the light
-- the cap, also with three.js: `fabric.js` works out its shape, `yarn.js` makes the loops, the needles
-  and the ball, `cap.js` puts it together, `twin.js` turns, zooms and knits it, and `painted.js` is the
+- the cap, also with three.js: `fabric.js` works out its shape, `yarn.js` makes the loops and the ball,
+  `cap.js` puts it together, `twin.js` turns, zooms and knits it, and `painted.js` is the
   simpler cap for a machine without a graphics card
 - `pdf.js` the PDF
 - `lang.js` picks the language, and `credits.html` says thank you

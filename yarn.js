@@ -1,8 +1,8 @@
-// The yarn itself: one loop for every stitch, the wool it is made of, the needles and the ball.
+// The yarn itself: one loop for every stitch, the wool it is made of, and the ball.
 
-import { BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3 } from './vendor/three-0.188.0.min.js';
+import { BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, DoubleSide, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3 } from './vendor/three-0.188.0.min.js';
 
-const { sin, cos, asin, PI, min, max } = Math;
+const { sin, cos, PI, min, max } = Math;
 export const STITCH = 10 / 27.5, ROUND = 1 / 3.4;  // how wide and how high a loop is drawn before it is fitted, in cm
 
 // the same "random" numbers every time, so that the cap does not change from one picture to the next
@@ -75,7 +75,7 @@ const grain = painted(512, 512, g => {
   for (let i = 0; i < 150; i++) { const y = roll() * 512, bow = roll() * 14; g.strokeStyle = roll() < .6 ? '#8a5c2c22' : '#f0d2a233'; g.lineWidth = 1 + roll() * 4; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(170, y + bow, 340, y - bow, 512, y); g.stroke(); }
 });
 grain.colorSpace = SRGBColorSpace;
-const WOOD = new MeshStandardMaterial({ map: grain, roughness: .7 }), BIRCH = new MeshStandardMaterial({ color: '#e8c993', roughness: .5 }), CORD = new MeshStandardMaterial({ color: '#f1ead9', roughness: .4 });
+const WOOD = new MeshStandardMaterial({ map: grain, roughness: .7 });
 const turned = profile => { const m = new Mesh(new LatheGeometry(profile.map(p => new Vector2(...p)), 96), WOOD); m.castShadow = m.receiveShadow = true; return m; };
 // a round board, and a wooden block shaped like a head
 export function board(r, z) {
@@ -88,57 +88,27 @@ export function block(wide, tall, edge, foot) {
   for (let k = 0; k <= 16; k++) { const a = k / 16 * PI / 2; p.push([wide * .93 * cos(a) + .001, tall * .86 * sin(a)]); }
   return turned(p);
 }
-// The needles hold the round that is being knitted; the yarn runs from there to the ball.
-// The knitter sits in front: one tip of the circular needle comes in from each side, they cross in the stitch
-// that is being knitted, and the knitting turns under them. A round that is too small for the circular needle
-// sits on four double-pointed needles, and a fifth one does the knitting.
-const TIP = 7.5, PIN = 20;
-export const TIGHT = 34;  // cm around: less than this does not go on the circular needle
-// how far a tip turns in from the edge of the round, so that the stitches nearest the point lie along it
-export const lean = r => 2 * PI * r < TIGHT ? 0 : .9 * asin(min(1, TIP / 2 / r));
-export const span = r => 2 * PI * r < TIGHT ? PIN - 1.3 : TIP - 1.3;
-function needle(long) {
-  const all = new Group(), stick = new Mesh(new CylinderGeometry(.17, .17, long - 1.1, 16), BIRCH), point = new Mesh(new ConeGeometry(.17, 1.1, 16), BIRCH);
-  point.position.y = long / 2; all.add(stick, point); return all;
-}
+// The yarn runs from the stitch that was knitted last to the ball.
 export class Work extends Group {
   constructor() {
     super();
-    this.cord = new Mesh(new BufferGeometry(), CORD);
-    const tip = needle(TIP), pin = needle(PIN - 1.1), back = pin.children[1].clone(); back.position.y *= -1; back.rotation.z = PI; pin.add(back);
-    this.tips = [tip, tip.clone()]; this.pin = pin; this.four = new Group(); this.four.add(...[0, 1, 2, 3].map(() => pin.clone()));
     const roll = dice(5), hoop = new TorusGeometry(1, .055, 6, 40), turnTo = new Matrix4(), many = 110;
     this.ball = new InstancedMesh(hoop, WOOL, many); hoop.setAttribute('color', plain(hoop, [.62, .62, .62]));
     for (let i = 0; i < many; i++) { const s = .9 + .08 * i / many; turnTo.makeRotationFromEuler(new Mesh().rotation.set(roll() * PI, roll() * PI, roll() * PI)); turnTo.scale(new Vector3(s, s, s)); this.ball.setMatrixAt(i, turnTo); }
     this.threads = [new Mesh(new BufferGeometry(), WOOL), new Mesh(new BufferGeometry(), WOOL)];  // the yarn is held double
-    this.add(this.cord, ...this.tips, this.pin, this.four, this.ball, ...this.threads);
+    this.add(this.ball, ...this.threads);
     this.traverse(m => { m.castShadow = true; });
   }
   dye(colour) { for (let i = 0; i < this.ball.count; i++) this.ball.setColorAt(i, colour); this.ball.instanceColor.needsUpdate = true; }
-  // "lift" is how much the far ends of the needles rise, "turned" how far the knitting has turned under them, both
-  // in radians; "over" is the knitting the yarn lies on before it hangs free, as [r, z] from the needles outwards;
+  // "over" is the knitting the yarn lies on before it hangs free, as [r, z] from the stitch outwards;
   // "left" is how much yarn there is left, from 1 to 0
-  put({ r, z, lift, turned, over, left, place, floor, colour }) {
-    const at = new Vector3(0, z, r), pins = 2 * PI * r < TIGHT, size = 3.7 * (.12 + .88 * left) ** (1 / 3);
-    // a needle from one side: its point a little past the stitch, the rest of it out to that side
-    const hold = (stick, way, long, turn, tilt) => { stick.position.copy(at); stick.rotation.set(0, way * turn, 0); stick.rotateZ(way * (PI / 2 + tilt)); stick.translateY(1.3 - long / 2); stick.translateZ(way > 0 ? .4 : .1); stick.updateMatrix(); };
-    for (const tip of this.tips) tip.visible = !pins; this.cord.visible = !pins; this.pin.visible = this.four.visible = pins;
-    if (pins) {
-      hold(this.pin, 1, PIN, 0, 0); this.pin.position.y += .55; this.four.rotation.y = turned;  // the fifth needle lies level across the others
-      this.four.children.forEach((stick, i) => { const a = i * PI / 2 + PI / 4, half = .82 * r; stick.position.set(half * sin(a), z + .1 + .34 * (i % 2), half * cos(a)); stick.rotation.set(0, a, PI / 2); });
-    } else {
-      this.tips.forEach((tip, i) => hold(tip, i ? 1 : -1, TIP, lean(r), lift));
-      // the cord leaves the back end of one tip, goes round behind with the stitches on it, and comes back to the other
-      const ends = this.tips.map(tip => [-TIP / 2 + .5, -TIP / 2 - 1.2].map(y => new Vector3(0, y, 0).applyMatrix4(tip.matrix)));
-      const from = min(2.6, Math.atan2(ends[1][1].x, ends[1][1].z) + .45), round = [];
-      for (let a = from; a <= 2 * PI - from + .001; a += (2 * PI - 2 * from) / 40) round.push(new Vector3((r + .05) * sin(a), z, (r + .05) * cos(a)));
-      this.cord.geometry.dispose(); this.cord.geometry = new TubeGeometry(new CatmullRomCurve3([...ends[1], ...round, ...ends[0].reverse()], false, 'centripetal'), 160, .055, 6);
-    }
+  put({ r, z, over, left, place, floor, colour }) {
+    const at = new Vector3(0, z, r), size = 3.7 * (.12 + .88 * left) ** (1 / 3);
     const home = new Vector3(place.r * sin(place.a), floor + size, place.r * cos(place.a)); this.ball.position.copy(home); this.ball.scale.setScalar(size);
-    // the yarn comes from the stitch that was knitted last, on the right needle, and lies on the knitting as far as that goes
+    // the yarn comes from the stitch that was knitted last and lies on the knitting as far as that goes
     const end = home.clone().setY(floor + size * 1.85), far = over.at(-1)?.[0] ?? r;
     this.threads.forEach((thread, i) => {
-      const start = at.clone().add(new Vector3(.45 + .12 * i, .2, .45)), last = end.clone().add(new Vector3(.3 * i - .15, 0, 0));
+      const start = at.clone().add(new Vector3(.12 * i, .05, .12)), last = end.clone().add(new Vector3(.3 * i - .15, 0, 0));
       const lying = over.map(([wide, high]) => { const a = place.a * (wide - r) / (far - r || 1) + .03 * i; return new Vector3((wide + .3) * sin(a), high + .3, (wide + .3) * cos(a)); });
       const from = lying.at(-1) ?? start, out = new Vector3(from.x, 0, from.z).normalize();
       const drop = (part, away) => from.clone().lerp(last, part).addScaledVector(out, away).setY(from.y + (last.y - from.y) * part ** .7);

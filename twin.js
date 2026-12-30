@@ -18,7 +18,7 @@ export default function twin(canvas, words) {
   new IntersectionObserver(([seen]) => { visible = seen.isIntersecting; last = performance.now(); if (visible) draw(playing); }, { rootMargin: '100px' }).observe(canvas);
   function frame(now) {
     waiting = 0; if (!plan) return;
-    const gap = now - last; last = now;
+    const gap = max(0, now - last); last = now;  // a frame can be stamped a little before the moment it was asked for
     if (view.moving && gap < 200) { slow = .8 * slow + .2 * gap; if (slow > 26 && sharp > .4) { sharp *= .8; slow = 17; } else if (slow < 17.5 && sharp < 1) sharp = min(1, sharp * 1.03); }
     let going = false;
     if (playing) { knit(min(gap, 60) / 1000); going = playing; }

@@ -1,7 +1,7 @@
 # Fisherman's cap
 
 A knitting pattern, in Swedish and English, for a red ribbed fisherman's cap. Enter head size and
-height, and the page works out the cast-on, the markers and every round of the crown.
+height, and the page works out the cast-on and every round of the crown.
 
 Open it at https://fishermans-cap.michelli.no/. `?lang=sv` or `?lang=en` links straight to
 one language; otherwise it follows what was chosen last, and then the browser.
@@ -20,16 +20,21 @@ GitHub Pages serves the files as they are, with no build:
 
 ## The three caps
 
-The short and the tall cap are knitted from the edge up and decreased along four lines. `plan()`
-works them out, round by round. The divers' cap is a tube twice as long as the cap and its cuff,
-closed at both ends and pushed into itself, as the Historical Diving Society describes the
-originals. `tube()` works that one out. What only one kind needs has the class `crowned` or
-`sleeve`, and the page shows the right one.
+The short and the tall cap are knitted from the edge up. `plan()` works them out, round by round. The
+top has four lines, each two knits with a purl between them. On a round that decreases, one stitch
+goes on each side of every line (k2tog before, skp after), so the two knits lie on top all the way up
+and the rib runs in under them. That is every other round, and every round in the last quarter: slower
+and the top is a point, quicker and there is more knitting than there is room for, so it bunches. The
+divers' cap is a tube twice as long as the cap and its cuff, closed at both ends and pushed into
+itself, as the Historical Diving Society describes the originals. `tube()` works that one out. What
+only one kind needs has the class `crowned` or `sleeve`, and the page shows the right one.
 
 ## The cap as a digital twin
 
 Every stitch in the pattern is one loop of yarn, about ten thousand of them, and they come in the order
 they are knitted. It follows the size, the test square and the rounds that are ticked off.
+The point of it is to find faults in the pattern before anybody has knitted them: "How it's made" shows
+where the stitches are decreased, where the knitting is stretched and where there is too much of it.
 
 `fabric.js` treats each round as a ring and lets the rings settle where the knitting is strained the
 least, by itself or on a head. It can be run without a page. What it rests on:

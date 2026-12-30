@@ -41,6 +41,7 @@
   --yarn:light-dark(#b3261e,#ee5a4e); --yarn-shade:light-dark(#7d1712,#96261f); --yarn-light:light-dark(#d9857e,#ffb3ab); --on-yarn:light-dark(#ffffff,#0a1c2b);
   --brass:#c67a36; --brass-shade:#8a4f20; --brass-light:#e2ab5c; --glass:#12394a;  /* the diver's helmet */
   --yellow:#f7d63e;                           /* lettering on water */
+  --rest:#f3e6c8; --pulled:#f0a800; --bunched:#1d6fb0;  /* how the knitting lies; cap.js has the same three */
   --stage:clamp(300px,54svh,560px);           /* how high the ship's scene is */
   --thread:var(--brass);                      /* topstitching, where two pieces meet */
 }
@@ -178,6 +179,9 @@ header{position:relative;z-index:1}  /* on the sky, above the ship */
 .hat{text-align:center}.hat canvas{display:block;width:100%;height:clamp(300px,56vh,min(480px,100vw));touch-action:pan-y;cursor:grab}
 .hat canvas:active{cursor:grabbing}.hat .near{touch-action:none}  /* close up, a finger turns the cap and does not scroll the page */
 .hat:not(.live)>:not(canvas),.hat [hidden]{display:none}  /* nothing to press before the model is there */
+.key:not([hidden]){display:grid;gap:var(--joined);width:fit-content;margin:var(--apart) auto;padding:0;list-style:none;text-align:start}
+.key li{display:flex;gap:var(--close);margin:0}
+.key i{flex:none;width:var(--apart);height:var(--apart);margin-top:2px;border-radius:var(--round)}
 .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(2*var(--group))}
 .controls [role=group]{display:flex;align-items:center;gap:var(--group)}
 @media(max-width:720px){.controls [role=group]:first-child{flex-basis:100%;justify-content:center}}

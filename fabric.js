@@ -82,3 +82,32 @@ export function settle(plan, width, worn, give = GIVE) {
   const at = rest(x, (v, pull) => strain(v, pull, { around, cuffRounds, head, give }));
   return stitches.map((n, i) => { const r = max(.02, at[2 * i]); return { r, z: at[2 * i + 1], n, stretch: 2 * PI * r / around[i] - 1, extra: max(0, around[i] / (2 * PI * r) - 1) }; });
 }
+
+// Where the stitches of the crown stand: each above the ones it grew out of, and as evenly as it can.
+// The first row is the last straight round, then one row for every round of the crown, and last the one
+// where they are knitted together two and two. In every row
+//   angle: which way each stitch faces, in radians       from: the stitches under it, the one on top first
+//   to: the stitch above it                              home: where each of the first N has ended up
+//   top: which of the first N shows there
+export function crownOf({ N, rows }) {
+  const pairs = Array.from({ length: 8 }, (_, k) => [2 * k, 2 * k + 1]), alone = n => Array.from({ length: n }, (_, k) => [k]);
+  const all = [{ angle: evenly(N), from: null, home: alone(N).flat(), top: alone(N).flat() }];
+  for (const from of [...rows.map(row => row.from ?? alone(row.n)), pairs]) {
+    const under = all.at(-1); under.to = []; from.forEach((parents, k) => parents.forEach(p => { under.to[p] = k; }));
+    all.push({ from, angle: from.map(parents => middle(parents, under.angle)), home: under.home.map(k => under.to[k]), top: from.map(([first]) => under.top[first]) });
+  }
+  // halfway between its neighbours, and halfway between what is under and over it
+  for (let turn = 0; turn < 160; turn++) for (let i = 1; i < all.length; i++) {
+    const { angle, from, to } = all[i], n = angle.length, under = all[i - 1].angle, over = all[i + 1]?.angle;
+    for (let k = 0; k < n; k++) {
+      const beside = (before(angle, k) + after(angle, k)) / 2, below = middle(from[k], under);
+      angle[k] = .5 * beside + (over ? .25 * below + .25 * over[to[k]] : .5 * below);
+    }
+  }
+  return all;
+}
+const middle = (parents, angle) => parents.reduce((sum, p) => sum + angle[p], 0) / parents.length;
+export const evenly = n => Array.from({ length: n }, (_, k) => (k + .5) / n * 2 * PI);
+// the neighbours of a stitch, also across the start of the round
+export const before = (angle, k) => k ? angle[k - 1] : angle.at(-1) - 2 * PI;
+export const after = (angle, k) => k < angle.length - 1 ? angle[k + 1] : angle[0] + 2 * PI;

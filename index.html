@@ -26,14 +26,25 @@
   <button class="choice third" data-t="1"><span lang="sv">Hög mössa<small>smalt uppvik</small></span><span lang="en">Tall cap<small>narrow cuff</small></span></button>
   <button class="choice third" data-t="2"><span lang="sv">Dykarmössa<small>dubbel, som originalet</small></span><span lang="en">Divers' cap<small>double, like the original</small></span></button>
   <p id="lead" class="wide center"></p>
-  <div class="third settings">
+  <div class="wide hat">
+    <canvas id="hat" role="img"></canvas>
+    <div id="knitting" class="controls screen" hidden><button id="play"></button><input id="rounds" type="range" min="0" step="any"></div>
+    <div class="controls screen">
+      <div role="group"><button id="table"><span lang="sv">På bordet</span><span lang="en">On the table</span></button><button id="head"><span lang="sv">På huvudet</span><span lang="en">On the head</span></button><button id="knit"><span lang="sv">Stickas</span><span lang="en">Being knitted</span></button></div>
+      <div role="group" id="looks"><button id="yarn"><span lang="sv">Garn</span><span lang="en">Yarn</span></button><button id="strain"><span lang="sv">Töjning</span><span lang="en">Stretch</span></button></div>
+      <div role="group"><button id="out">−</button><span><span lang="sv">Zooma</span><span lang="en">Zoom</span></span><button id="in">+</button></div>
+    </div>
+    <p id="twin" class="screen" aria-live="polite"></p>
+    <p id="legend" class="note screen" hidden><span lang="sv">Gult är töjt. Blått är där det finns mer stickning än som får plats, så den veckar sig.</span><span lang="en">Yellow is stretched. Blue is where there is more knitting than there is room for, so it folds.</span></p>
+    <p class="note screen"><span lang="sv">Dra för att snurra på mössan. Tryck på ett varv, så ser du hur många maskor det har. Maskorna och måtten är mönstrets egna. Hur stickningen faller är uträknat, så din kan se lite annorlunda ut.</span><span lang="en">Drag to spin the cap. Tap a round to see how many stitches it has. The stitches and the sizes are the pattern's own. How the knitting falls is worked out, so yours may look a little different.</span></p>
+  </div>
+  <div class="half settings">
     <p class="note"><span lang="sv">Mät runt huvudet där mössan ska sitta, och skriv in måttet precis som det är. Mössan blir lite mindre än huvudet, och det ska den vara, för den töjer sig.</span><span lang="en">Measure around your head where the cap will sit, and type in exactly what you get. The cap comes out a bit smaller than your head, and it should, because it stretches.</span></p>
     <div class="number"><label for="c"><span lang="sv">Omkrets, cm</span><span lang="en">Head size, cm</span></label><div><button data-f="c" data-d="-1">−</button><input id="c" inputmode="decimal" autocomplete="off" aria-describedby="msg"><button data-f="c" data-d="1">+</button></div></div>
     <div class="number"><label for="h"><span lang="sv">Höjd, cm</span><span lang="en">Height, cm</span></label><div><button data-f="h" data-d="-1">−</button><input id="h" inputmode="decimal" autocomplete="off" aria-describedby="msg"><button data-f="h" data-d="1">+</button></div></div>
     <p id="msg" class="note" aria-live="polite"></p>
   </div>
-  <div class="third hat"><canvas id="hat" role="img"></canvas><p class="note"><span lang="sv">Dra för att vrida</span><span lang="en">Drag to turn</span></p></div>
-  <div class="third figures">
+  <div class="half figures">
     <div class="figure"><b data-o="N"></b><span><span lang="sv">maskor att lägga upp</span><span lang="en">stitches to cast on</span></span></div>
     <div class="figure"><b data-o="startcm"></b><span><span class="crowned"><span lang="sv">att sticka rakt, före toppen</span><span lang="en">to knit straight, before the top</span></span><span class="sleeve"><span lang="sv">att sticka rakt, hela röret</span><span lang="en">to knit straight, the whole tube</span></span></span></div>
     <div class="figure"><b data-o="cuffcm"></b><span><span lang="sv">uppvik, kanten du viker upp</span><span lang="en">cuff, the edge you fold up</span></span></div>
@@ -210,7 +221,7 @@ function plan(C,H,b,t=0){
 }
 /*END*/
 // The words the script writes. What stands still on the page is written there, in both languages.
-const WORDS={
+const cm=x=>Math.round(x),WORDS={
   sv:{
     title:'Röd fiskarmössa',comma:',',and:' och ',
     lead:['Kort och tät, som sjömän och hamnarbetare brukar ha den. Ungefär en tredjedel av höjden är uppvik.','Samma mössa fast högre, med smalt uppvik och mer luft i toppen.','Ett långt rör som sluts i båda ändar och trycks in i sig självt, så att hela mössan blir dubbel. Den är varmast och lättast att sticka, men också den som tar längst tid.'],
@@ -231,7 +242,10 @@ const WORDS={
     paper:t=>`Siffrorna i den här PDF:en gäller om du får ${t} maskor på 10 cm. Får du något annat hämtar du en ny på sidan, så räknas allt om.`,
     unfold:n=>`Visa alla ${n} varv`,foldUp:'Fäll undan varven',all:'Alla varv är klara. Vidare till steg 6.',
     less:{c:'Minska omkretsen',h:'Minska höjden'},more:{c:'Öka omkretsen',h:'Öka höjden'},
-    hat:'Den röda ribbade mössan, sedd snett uppifrån',diver:'Dykarhjälm av koppar bredvid en röd stickad mössa'
+    play:'Spela',pause:'Pausa',rounds:'Hur långt stickningen har kommit',closer:'Zooma in',away:'Zooma ut',
+    whole:(own,now,worn)=>worn?`På huvudet töjs den från ${cm(own.around)} till ${cm(now.around)} cm runt om.`:`När den ligger för sig själv är den ${cm(own.around)} cm runt om.`,
+    part:(r,plan)=>(r.crown?`Varv ${r.crown} på toppen${plan.rows[r.crown-1]?.dec?', ett som minskar':''}: `:r.cuff?`Uppviket, ${cm(r.from)} cm från början: `:plan.tube?'Rakt upp i röret: ':`Rakt stickat, ${cm(r.from)} cm från början: `)+`${r.stitches} maskor, ${cm(r.around)} cm runt om.`+(r.knitting>r.around*1.1?` Det finns stickning till ${cm(r.knitting)} cm, så där lägger den sig i veck.`:''),
+    hat:'Den röda ribbade mössan. Piltangenterna snurrar på den, plus och minus zoomar.',diver:'Dykarhjälm av koppar bredvid en röd stickad mössa'
   },
   en:{
     title:"Red fisherman's cap",comma:'.',and:' and ',
@@ -253,7 +267,10 @@ const WORDS={
     paper:t=>`The numbers in this PDF are for ${t} stitches across 10 cm. If you get something else, fetch a new one from the page and it's all worked out again.`,
     unfold:n=>`Show all ${n} rounds`,foldUp:'Fold the rounds away',all:'All the rounds are done. On to step 6.',
     less:{c:'Smaller head size',h:'Lower height'},more:{c:'Larger head size',h:'Greater height'},
-    hat:'The red ribbed cap, seen from above at an angle',diver:'Copper diving helmet beside a red knitted cap'
+    play:'Play',pause:'Pause',rounds:'How far the knitting has come',closer:'Zoom in',away:'Zoom out',
+    whole:(own,now,worn)=>worn?`On the head it stretches from ${cm(own.around)} to ${cm(now.around)} cm around.`:`Lying by itself it is ${cm(own.around)} cm around.`,
+    part:(r,plan)=>(r.crown?`Round ${r.crown} of the top${plan.rows[r.crown-1]?.dec?', one that decreases':''}: `:r.cuff?`The cuff, ${cm(r.from)} cm from the start: `:plan.tube?'Straight up the tube: ':`Knitted straight, ${cm(r.from)} cm from the start: `)+`${r.stitches} stitches, ${cm(r.around)} cm around.`+(r.knitting>r.around*1.1?` There is enough knitting for ${cm(r.knitting)} cm, so it folds there.`:''),
+    hat:'The red ribbed cap. The arrow keys spin it, plus and minus zoom.',diver:'Copper diving helmet beside a red knitted cap'
   }
 };
 {
@@ -279,7 +296,7 @@ function render(){
   const C=num(s.c),H=num(s.h);let bad='';
   if(!okC(C))bad=W.badC;else if(!okH(C,H))bad=W.badH(lowest(C));
   $('c').setAttribute('aria-invalid',!okC(C));$('h').setAttribute('aria-invalid',okC(C)&&!okH(C,H));
-  if(!bad){R=make(C,H,s.b,s.t);R.C=C;R.H=H;R.size=size();save()}
+  if(!bad){R=make(C,H,s.b,s.t);R.C=C;R.H=H;R.size=size();R.width=BANDS[s.b].g/10;save()}
   $('msg').textContent=bad?bad+W.still:R.ok?fit(H/C):W.uneven;
   $('msg').style.fontWeight=bad||!R.ok?700:400;
   document.documentElement.classList.toggle('tube',!!R.tube);
@@ -289,7 +306,7 @@ function render(){
   all('[data-t]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.t===s.t));
   all('[data-b]').forEach(e=>{const i=+e.dataset.b;e.setAttribute('aria-pressed',i===s.b);e.innerHTML=`<small>${W.counted(BANDS[i].t)}</small>${W.castOn(make(R.C,R.H,i,s.t).N)}`});
   if(R.tube){sleeve();tuck(v.hcm)}else{fold(v.hcm);ring();chart()}
-  rows();draw();
+  rows();mirror();
 }
 // how high the cap sits, from its height against the head size
 function fit(q){
@@ -385,13 +402,15 @@ function nameFold(){
 function unfold(){$('rows').classList.toggle('open');nameFold()}
 function tick(e){
   const i=+e.target.dataset.i,on=e.target.checked;
-  s.done[R.size]=on?[...done(),i]:done().filter(x=>x!==i);save();sort();
+  s.done[R.size]=on?[...done(),i]:done().filter(x=>x!==i);save();sort();mirror();
   if($('rows').classList.contains('open'))return;
   ($('rows').querySelector('.next input')||$('unfold')).focus({preventScroll:true});  // the one just ticked is gone
 }
-let model=null;  // the cap in three dimensions, once cap.js is here; until then, or without it, this drawing
+let twin=null;  // the cap in three dimensions, once twin.js is here; until then, or without it, this drawing
+// the rounds of the crown are knitted in order, so the last one ticked says how far the cap has come
+function mirror(){if(twin)twin.show(R,done().length?Math.max(...done())+1:0);else draw()}
 function draw(){
-  if(!R)return;const c=$('hat');if(model)return model(c,R,rot);
+  if(!R)return;if(twin)return twin.draw();const c=$('hat');
   const w=c.clientWidth,Q=c.clientHeight,dp=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=w*dp;c.height=Q*dp;g.scale(dp,dp);
   const tone=n=>{c.style.color=`var(${n})`;return getComputedStyle(c).color},YARN=tone('--yarn'),SHADE=tone('--yarn-shade'),LIGHT=tone('--yarn-light');
   const rad=R.C/2/Math.PI,V=Math.max(0,R.H-rad*Math.PI/2),t=.5,st=Math.sin(t),ct=Math.cos(t),sc=R.H-R.crown;
@@ -417,6 +436,7 @@ function draw(){
 
 // the cap as it looks by day, for the PDF
 function photo(){
+  if(twin)return twin.picture();
   const c=$('hat');c.style.colorScheme='light';draw();const picture={url:c.toDataURL('image/png'),width:c.width,height:c.height};
   c.style.colorScheme='';draw();return picture;
 }
@@ -434,7 +454,7 @@ function speak(lang){
   W=WORDS[lang];document.documentElement.lang=lang;document.title=W.title;
   all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   all('[data-f]').forEach(b=>b.setAttribute('aria-label',(+b.dataset.d<0?W.less:W.more)[b.dataset.f]));
-  $('hat').setAttribute('aria-label',W.hat);$('diver').setAttribute('aria-label',W.diver);
+  $('hat').setAttribute('aria-label',W.hat);$('in').setAttribute('aria-label',W.closer);$('rounds').setAttribute('aria-label',W.rounds);$('out').setAttribute('aria-label',W.away);$('diver').setAttribute('aria-label',W.diver);
   ['c','h'].forEach(k=>{s[k]=String(s[k]).replace(/[.,]/,W.comma);$(k).value=s[k]});
   pdfButtons(W.pdf,false);swatch();steps();render();
 }
@@ -454,7 +474,7 @@ hat.onpointerdown=e=>{px=e.clientX;hat.setPointerCapture(e.pointerId)};
 hat.onpointermove=e=>{if(px!==null){rot+=(e.clientX-px)/110;px=e.clientX;draw()}};
 hat.onpointerup=hat.onpointercancel=()=>px=null;
 speak(document.documentElement.lang);
-import('./cap.js').then(cap=>{model=cap.default;draw()}).catch(e=>console.error(e));
+import('./twin.js').then(made=>{twin=made.default(hat,()=>W);mirror()}).catch(e=>console.error(e));
 new ResizeObserver(()=>{draw();all('.drawing svg').forEach(scale)}).observe(document.body);
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
 }

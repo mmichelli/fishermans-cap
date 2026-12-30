@@ -121,14 +121,16 @@ html.tube .crowned,html:not(.tube) .sleeve{display:none!important}
 @media print{
   :root,.twilight,.midnight,.abyss{color-scheme:light}
   main>*{--water:none;background:none!important}
-  #life,.scene,.take,.more-rounds,[data-lang]{display:none}
+  #life,.scene,.take,.more-rounds,.controls,[data-lang]{display:none}
 }
 
 /* which language */
 header{position:relative;z-index:1}  /* on the sky, above the ship */
 .langs{display:flex;justify-content:flex-end;gap:var(--group)}
-.langs button{min-height:var(--press);padding:0;border:0;background:none;font:var(--note);color:var(--soft);cursor:pointer}
-.langs button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:var(--edge);text-underline-offset:6px}
+.langs button,.controls button{min-height:var(--press);padding:0;border:0;background:none;font:var(--note);color:var(--soft);cursor:pointer}
+.controls [role=group]>span{font:var(--note);color:var(--soft)}
+#in,#out{width:var(--press);font:var(--heading);color:var(--ink)}#in:disabled,#out:disabled{opacity:.4;cursor:default}
+:is(.langs,.controls) button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:var(--edge);text-underline-offset:6px}
 
 /* a choice: one of a few */
 .choice{display:block;width:100%;min-height:calc(var(--press) + var(--apart));padding:var(--close);border:var(--edge) solid var(--ink);border-radius:var(--round);background:var(--sheet);text-align:center;cursor:pointer}
@@ -173,8 +175,14 @@ header{position:relative;z-index:1}  /* on the sky, above the ship */
 .drawing.step svg{max-width:344px}
 .drawing text{font-family:var(--face);font-size:calc(14px*var(--k,1));fill:var(--ink)}
 .drawing .b{font-weight:700}
-.hat{align-self:center}.hat canvas{display:block;width:100%;height:clamp(256px,40vh,344px);touch-action:pan-y;cursor:grab}
-.hat .note{text-align:center}
+.hat{text-align:center}.hat canvas{display:block;width:100%;height:clamp(300px,56vh,min(480px,100vw));touch-action:pan-y;cursor:grab}
+.hat canvas:active{cursor:grabbing}.hat .near{touch-action:none}  /* close up, a finger turns the cap and does not scroll the page */
+.hat:not(.live)>:not(canvas),.hat [hidden]{display:none}  /* nothing to press before the model is there */
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(2*var(--group))}
+.controls [role=group]{display:flex;align-items:center;gap:var(--group)}
+@media(max-width:720px){.controls [role=group]:first-child{flex-basis:100%;justify-content:center}}
+.controls input{flex:1 1 0;max-width:var(--four);min-width:0;height:var(--press);margin:0;accent-color:var(--ink);cursor:pointer}
+#knitting{flex-wrap:nowrap}#play{min-width:var(--press);color:var(--ink);font-weight:700}
 @media(max-width:720px){
   .settings{order:1}.figures{order:2}.figures~.take{order:3}   /* the cap comes right after the choice */
   .figures{grid-template-columns:repeat(3,1fr);gap:var(--apart) var(--close)}.figures>.note{grid-column:1/-1}

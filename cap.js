@@ -1,64 +1,245 @@
-// The cap as a model, knitted from the same numbers as the pattern: as many ribs as there are knit
-// stitches, eaten up along four lines on the way to the top. Drawn onto the page's own canvas.
+// The cap as a digital twin. Every stitch in the pattern is one loop of yarn, in the shape fabric.js
+// works out. Drawn onto the page's own canvas.
+//
+// What keeps it quick: all loops go to the graphics card in one call, those on the far side or outside
+// the picture are left out, and only what is seen close up is drawn in full detail.
 
-import { BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, Group, HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, RepeatWrapping, Scene, SRGBColorSpace, WebGLRenderer } from './vendor/three-0.188.0.min.js';
+import { Color, DirectionalLight, BackSide, BoxGeometry, Group, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial, NeutralToneMapping, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer } from './vendor/three-0.188.0.min.js';
+import { HEAD, ROUNDS, settle } from './fabric.js';
+import { reach, surface } from './painted.js';
+import { block, board, LOOKS, pool, WOOL, Work } from './yarn.js';
 
-const { sin, cos, tan, PI, abs, max, min, exp } = Math;
-const ROUNDS = 3.4, TILT = .4, RIB = .17, VIEW = 18 * PI / 180;
-const renderer = new WebGLRenderer({ alpha: true, antialias: true }), scene = new Scene(), camera = new PerspectiveCamera(18, 1, 1, 1000);
-const sky = new HemisphereLight('#ffffff', '#7d3a34', 1.5), sun = new DirectionalLight('#fff2dc', 2.6); sun.position.set(-7, 9, 10); scene.add(sky, sun);
-let cap, made = '';
+const { sin, cos, tan, PI, abs, max, min, sqrt, round, hypot, floor } = Math;
+const VIEW = 18 * PI / 180, GAP = 3;  // how far the edge is above the board, on the head
+const FOLDS = 16;  // how many folds the crown bunches up into: a guess, four between each pair of lines
+export const START = { turn: PI / 4, tilt: .36, zoom: 1, x: 0, y: 0 }, NOTHING = -1;
 
-// one knit stitch and one purl, one round high
-function stitches() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
-  g.fillStyle = '#7c1610'; g.fillRect(0, 0, 128, 64);
-  g.lineCap = 'round';
-  for (const side of [-1, 1]) for (const up of [-64, 0, 64]) {
-    for (const [colour, wide] of [['#a41f17', 30], ['#cf2e21', 22], ['#de4435', 7]]) { g.strokeStyle = colour; g.lineWidth = wide; g.beginPath(); g.moveTo(64 + side * 27, up + 4); g.lineTo(64 + side * 9, up + 54); g.stroke(); }
-  }
-  const map = new CanvasTexture(c); map.wrapS = map.wrapT = RepeatWrapping; map.colorSpace = SRGBColorSpace; map.anisotropy = 8;
-  return map;
+const renderer = new WebGLRenderer({ alpha: true, antialias: true }), scene = new Scene(), camera = new PerspectiveCamera(18, 1, 10, 400);
+const card = renderer.getContext(), name = card.getExtension('WEBGL_debug_renderer_info');
+// a machine without a graphics card gets the knitting painted on a surface
+export const PLAIN = /swiftshader|llvmpipe|software|basic render/i.test(name ? card.getParameter(name.UNMASKED_RENDERER_WEBGL) : '');
+
+const sun = new DirectionalLight('#fff0d8', PLAIN ? 2.6 : 3.1); sun.position.set(-26, 44, 34);
+scene.add(sun, new HemisphereLight('#ffffff', '#7d3a34', PLAIN ? 1.5 : .35));
+if (!PLAIN) {
+  renderer.toneMapping = NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true;
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -.002; sun.shadow.normalBias = .12;
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 26, bottom: -26, near: 5, far: 120 });
+  // a studio: dark walls and three big soft lamps, which the wool is lit by
+  const studio = new Scene(), wall = new Mesh(new BoxGeometry(30, 20, 30), new MeshBasicMaterial({ color: '#4b5557', side: BackSide })); studio.add(wall);
+  for (const [w, h, x, y, z, light] of [[14, 8, -8, 7, 12, 9], [8, 12, 13, 3, 4, 4], [18, 6, 0, 9.5, -8, 7]]) { const lamp = new Mesh(new BoxGeometry(w, h, .2), new MeshBasicMaterial({ color: new Color(light, light * .95, light * .86) })); lamp.position.set(x, y, z); lamp.lookAt(0, 0, 0); studio.add(lamp); }
+  scene.environment = new PMREMGenerator(renderer).fromScene(studio, .03).texture; scene.environmentIntensity = .55;
 }
-const wool = new MeshStandardMaterial({ map: stitches(), roughness: .95, side: DoubleSide });
 
-// A surface from a profile: [radius, height, distance knitted, stitches left between two lines]
-function knit(profile, full, lines) {
-  const across = full * 5, places = [], uvs = [], faces = [], wide = 4 * (across + 1);
-  profile.forEach(([r, z, d, left], n) => {
-    const [r0, z0] = profile[max(0, n - 1)], [r1, z1] = profile[min(profile.length - 1, n + 1)], long = Math.hypot(r1 - r0, z1 - z0) || 1, out = (z1 - z0) / long, up = -(r1 - r0) / long;
-    for (let q = 0; q < 4; q++) for (let i = 0; i <= across; i++) {
-      const u = (i / across - .5) * left, a = (q + .5 + u / left) * PI / 2, line = exp(-(((left / 2 - abs(u)) / .8) ** 2));
-      const raised = RIB * max(cos(PI * (u - full / 2)), lines ? 1.25 * line : -1) * min(1, r / 2);
-      const R = r + raised * out;
-      places.push(R * sin(a), z + raised * up, R * cos(a)); uvs.push((u - full / 2) / 2 + .5, d * ROUNDS);
-      if (n && i < across) { const here = n * wide + q * (across + 1) + i, below = here - wide; faces.push(below, below + 1, here, below + 1, here + 1, here); }
+/* The shape */
+const shapes = new Map();  // the last few, so that switching back and forth is instant
+function shapeOf(plan, worn) {
+  const key = [plan.size, worn].join();
+  if (!shapes.has(key)) { shapes.set(key, settle(plan, plan.width, worn)); if (shapes.size > 6) shapes.delete(shapes.keys().next().value); }
+  return shapes.get(key);
+}
+const cuffRounds = plan => round(plan.cuff * ROUNDS);
+// The divers' tube as it is knitted: all of it, before its ends are closed and one half goes into the other
+function tubeRings(plan) {
+  const r = plan.N / plan.width / 2 / PI;
+  return Array.from({ length: round(plan.start * ROUNDS) }, (_, at) => ({ r, z: at / ROUNDS, n: plan.N, stretch: 0, extra: 0, left: plan.w, at }));
+}
+// Every round from the cast-on, with the cuff hanging down (fold 0), folded up (1), or being rolled up:
+// what hangs below the fold gets shorter while the edge climbs up on the outside.
+const BEND = .5;
+const foldAt = (plan, fold) => plan.cuff * (1 - fold);  // how far below the finished edge the fold is
+function ringsOf(plan, worn, fold) {
+  if (plan.tube && fold < 1) return tubeRings(plan);
+  const shape = shapeOf(plan, worn), turned = cuffRounds(plan), thick = plan.tube ? 1.25 : .66, at0 = foldAt(plan, fold);
+  const cuff = Array.from({ length: turned }, (_, at) => {
+    const ring = shape[turned - at], s = (turned - at) / ROUNDS, past = s - at0, around = min(1, max(0, (past + BEND) / 2 / BEND)) * PI, curl = around / PI * .3 * max(0, 1 - at / 2) ** 2;
+    if (fold === 1) return { ...ring, r: ring.r + thick * min(1, s / BEND) - curl, at };
+    const z = around === 0 ? -s : around < PI ? BEND - at0 - BEND * .6 * sin(around) : past - at0;
+    return { ...shape[0], r: shape[0].r + thick * (1 - cos(around)) / 2 - curl, z: shape[0].z + z, at };
+  });
+  return [...cuff.map(ring => ({ ...ring, extra: 0, left: plan.w })), ...shape.map((ring, i) => ({ ...ring, at: turned + i, left: plan.tube ? plan.w : ring.n / 4 }))];
+}
+// which way each round faces, and how deep its folds are
+function face(rings) {
+  rings.forEach((ring, i) => {
+    const a = rings[max(0, i - 1)], b = rings[min(rings.length - 1, i + 1)], long = hypot(b.r - a.r, b.z - a.z) || 1; ring.aside = (b.z - a.z) / long; ring.up = (a.r - b.r) / long;
+    // a wave this deep makes the way around exactly as much longer as there is knitting too much
+    ring.wave = min(2 * sqrt(ring.extra * (1 + .7 * ring.extra)) / FOLDS, .3) * ring.r;
+  });
+  return rings;
+}
+
+/* The stitches: where each one is, and how it is turned and pulled */
+function stitches(rings, { w, tube }, turned, folded, moved = 0) {  // the rounds before "folded" show their other side
+  const most = rings.reduce((n, ring) => n + 4 * ring.left, 0), all = { n: 0, matrix: new Float32Array(16 * most), when: new Float32Array(most), knit: new Uint8Array(most), at: new Uint16Array(most) };
+  const spot = (ring, a, to) => { const push = moved - ring.wave * cos(FOLDS * a), R = ring.r + push * ring.aside; to[0] = R * sin(a); to[1] = ring.z + push * ring.up; to[2] = R * cos(a); };
+  const west = [0, 0, 0], east = [0, 0, 0], south = [0, 0, 0], north = [0, 0, 0], here = [0, 0, 0];
+  rings.forEach((ring, i) => {
+    const { left, at } = ring, below = rings[max(0, i - 1)], above = rings[min(rings.length - 1, i + 1)], steps = above === below ? 1 : above.at - below.at, back = at < folded;
+    for (let q = 0; q < 4; q++) for (let k = 1; k <= left; k++) {
+      const u = k - left / 2, line = k === left, angle = (n, v) => (q + .5 + (line ? .5 : v / n)) * PI / 2, a = angle(left, u), half = PI / 4 / left;
+      spot(ring, a, here); spot(ring, a - half, west); spot(ring, a + half, east); spot(below, angle(below.left, u), south); spot(above, angle(above.left, u), north);
+      const x = [0, 1, 2].map(d => east[d] - west[d]), y = [0, 1, 2].map(d => (north[d] - south[d]) / steps), z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+      const marked = line && !tube && at >= turned, knit = marked || round(u - w / 2) % 2 === 0, turn = back ? -1 : 1, fat = (marked ? 1.25 : 1) * min(1, .35 + ring.r / 3) * turn / (hypot(...z) || 1), n = all.n++;
+      all.matrix.set([x[0] * turn, x[1] * turn, x[2] * turn, 0, ...y, 0, z[0] * fat, z[1] * fat, z[2] * fat, 0, ...here, 1], 16 * n);
+      all.knit[n] = knit !== back ? 1 : 0; all.at[n] = at; all.when[n] = at + ((q * left + k - 1) / 4 / left);
     }
   });
-  const shape = new BufferGeometry(); shape.setAttribute('position', new BufferAttribute(new Float32Array(places), 3)); shape.setAttribute('uv', new BufferAttribute(new Float32Array(uvs), 2)); shape.setIndex(faces); shape.computeVertexNormals();
-  return new Mesh(shape, wool);
+  return all;
 }
-function build({ C, H, w, crown, cuff, tube }) {
-  cap?.children.forEach(m => m.geometry.dispose()); cap?.removeFromParent();
-  const r = C / 2 / PI, straight = max(0, H - r * PI / 2), body = [], fold = [];
-  for (let n = 0; n <= 110; n++) {
-    const d = H * n / 110, f = max(0, (d - straight) / (H - straight)) * PI / 2, eaten = tube ? 0 : max(0, (d - (H - crown)) / crown);
-    body.push([max(.02, r * cos(f) ** .92), min(d, straight) + r * sin(f), d, w - (w - 4) * eaten]);
+
+/* What stands on the stage */
+const cap = new Group(), stage = new Group(), work = PLAIN ? null : new Work(); scene.add(cap, stage); if (work) scene.add(work);
+let made = '', rings, loops = [], shells = [], ghosts = [], pools, frame;
+let still = null;  // the part above the cuff, which stays the same while the cuff is rolled up
+// room on the graphics card for this many loops, of every kind there is
+function makeRoom(most) {
+  if (pools?.most >= most) return;
+  pools?.all.forEach(p => { p.removeFromParent(); p.dispose(); });
+  const { far, near } = LOOKS, [farPurl, farKnit, nearPurl, nearKnit] = [far.purl, far.knit, near.purl, near.knit].map(g => pool(g, most)), fluff = pool(near.fluff, most, true);
+  pools = { most, far: [farPurl, farKnit], near: [nearPurl, nearKnit], fluff, all: [farPurl, farKnit, nearPurl, nearKnit, fluff] };
+  cap.add(...pools.all);
+}
+const clear = group => { for (const m of [...group.children]) { m.geometry?.dispose(); m.removeFromParent(); } };
+function build(plan, view) {
+  const knitting = view.mode === 'knit' && view.fold < 1, worn = view.mode === 'head', key = [plan.size, worn, knitting && view.fold].join(); if (key === made) return; made = key;
+  const folding = knitting && view.fold > 0;
+  if (still && !(folding && still.size === plan.size)) { shells.push(still.shell); still = null; }
+  shells.concat(ghosts).forEach(m => { if (m !== still?.shell) m.geometry.dispose(); m.removeFromParent(); }); shells = []; ghosts = [];
+  const turned = cuffRounds(plan), folded = turned - round((knitting ? foldAt(plan, view.fold) : 0) * ROUNDS); rings = face(ringsOf(plan, worn, knitting ? view.fold : 1));
+  const { w: full, tube } = plan, how = { full, lines: !tube, folds: FOLDS }, body = knitting && !view.fold ? rings : rings.slice(turned), cuff = knitting ? [] : rings.slice(0, turned + 1);
+  const closed = tube && knitting ? body : [...body, { ...body.at(-1), r: .01, wave: 0 }];  // the yarn is pulled tight
+  const look = PLAIN ? 'painted' : 'lining', under = PLAIN ? 0 : -.3;
+  if (folding) still ??= { size: plan.size, shell: surface(closed, { ...how, look, out: under }), loops: PLAIN ? null : stitches(rings.slice(turned), plan, turned, 0) };
+  shells.push(still?.shell ?? surface(closed, { ...how, look, out: under })); if (cuff.length) shells.push(surface(cuff, { ...how, look, out: -under, face: -1 }));
+  if (folding) shells.push(surface(rings.slice(folded, turned + 1), { ...how, look, out: under }));
+  if (!knitting) ghosts.push(surface(closed, { ...how, look: 'tocome' }));
+  cap.add(...shells, ...ghosts);
+  if (!PLAIN) {
+    loops = still ? [stitches(rings.slice(0, turned), plan, turned, folded), still.loops] : [stitches(rings, plan, turned, folded)];
+    if (tube && !knitting) loops.push(stitches(rings.slice(0, turned), plan, turned, turned, .62));  // the divers' cuff is double too
+    makeRoom(loops.reduce((n, l) => n + l.n, 0));
   }
-  // the cuff: up on the outside, and in over the edge at both ends
-  for (let n = 0; n <= 40; n++) { const u = n / 40, end = max(0, abs(u - .5) * 2 - .86) / .14; fold.push([r + (tube ? 1 : .62) - .5 * end ** 2, -.1 + (cuff + .2) * u, cuff * u, w]); }
-  cap = new Group(); cap.add(knit(body, w, !tube), knit(fold, w, !tube)); scene.add(cap);
-  return { r: r + (tube ? 1.2 : .8), straight };
+  const R = plan.C / 2 / PI, edge = min(...rings.map(ring => ring.z)), top = max(...rings.map(ring => ring.z)), base = worn ? edge - GAP : edge - .12, wide = view.mode === 'knit' ? R + 9 : R + 2.6;
+  clear(stage); stage.add(board(wide, base)); if (worn) stage.add(block(R, R * HEAD.tall, edge, base));
+  frame = { r: R + 1, wide, low: base, high: top + .4, turned };
 }
-let size;
-export default function drawCap(canvas, plan, turn) {
-  const key = [plan.C, plan.H, plan.w, plan.cuff, plan.tube].join();
-  if (key !== made) { size = build(plan); made = key; }
-  const dots = min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-  // how far the cap reaches above and below its own middle when it is tilted towards you
-  const over = size.straight * cos(TILT) + size.r, under = size.r * sin(TILT), seen = 1.08 * max(over + under, 2 * size.r * h / w), far = seen / 2 / tan(VIEW / 2) + size.r;
-  const middle = (over - under) / 2 / cos(TILT);
-  camera.aspect = w / h; camera.position.set(0, middle + far * sin(TILT), far * cos(TILT)); camera.lookAt(0, middle, 0); camera.updateProjectionMatrix();
-  cap.rotation.y = turn; renderer.setPixelRatio(dots); renderer.setSize(w, h, false); renderer.render(scene, camera);
-  canvas.width = w * dots; canvas.height = h * dots; canvas.getContext('2d').drawImage(renderer.domElement, 0, 0, canvas.width, canvas.height);
+
+const RED = new Color('#ad1015'), LIGHT = new Color('#ffb09c'), REST = new Color('#f3e6c8'), PULLED = new Color('#f0a800'), BUNCHED = new Color('#1d6fb0');
+// how hard a round is stretched, or how much it is bunched up
+function strain({ stretch, extra }) {
+  return extra > .02 ? REST.clone().lerp(BUNCHED, min(1, extra / .4)) : REST.clone().lerp(PULLED, min(1, max(0, stretch) / .2));
 }
+// the colour of each round
+function dye(look, chosen) {
+  return rings.map(ring => {
+    if (look === 'strain') return ring.at === chosen ? strain(ring).lerp(RED, .6) : strain(ring);
+    return ring.at === chosen ? LIGHT : RED;
+  });
+}
+
+// Pick out the loops that can be seen, and hand them to the graphics card
+const eye = new Vector3(), whole = new Matrix4();
+function visible(view, done) {
+  cap.updateMatrixWorld(); camera.updateMatrixWorld();
+  eye.copy(camera.position).applyMatrix4(whole.copy(cap.matrixWorld).invert());
+  const p = whole.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(cap.matrixWorld).elements;
+  const intoIt = view.tilt < .12 && view.mode !== 'head' || done < rings.at(-1).at;  // then the far side shows too
+  const seen = [];
+  for (const l of loops) for (let n = 0; n < l.n; n++) {
+    if (l.when[n] >= done) continue;
+    const m = l.matrix, o = 16 * n, x = m[o + 12], y = m[o + 13], z = m[o + 14], edge = 1.08 * (p[3] * x + p[7] * y + p[11] * z + p[15]);
+    if (abs(p[0] * x + p[4] * y + p[8] * z + p[12]) > edge || abs(p[1] * x + p[5] * y + p[9] * z + p[13]) > edge) continue;
+    if (!intoIt) {
+      const nx = m[o + 8], ny = m[o + 9], nz = m[o + 10], dx = eye.x - x, dy = eye.y - y, dz = eye.z - z;
+      if (nx * dx + ny * dy + nz * dz < -.3 * hypot(dx, dy, dz) * hypot(nx, ny, nz)) continue;
+    }
+    seen.push(l, n);
+  }
+  return seen;
+}
+function gather(view, done) {
+  const seen = visible(view, done), colours = dye(view.look, view.chosen), first = rings[0].at;
+  const near = view.zoom > 2 && seen.length / 2 < (view.moving ? 2600 : 6000), kinds = near ? pools.near : pools.far;
+  function put(mesh, l, n) {
+    const k = mesh.count++; mesh.instanceMatrix.array.set(l.matrix.subarray(16 * n, 16 * n + 16), 16 * k); mesh.setColorAt(k, colours[l.at[n] - first]);
+    return k;
+  }
+  for (const mesh of pools.all) mesh.count = 0;
+  for (let i = 0; i < seen.length; i += 2) {
+    const l = seen[i], n = seen[i + 1]; put(kinds[l.knit[n]], l, n);
+    if (!near || !l.knit[n] || view.moving) continue;
+    // every other tuft of fibres is turned half way round, so that they do not all look the same
+    const k = put(pools.fluff, l, n), { array } = pools.fluff.instanceMatrix;
+    if (n % 2) for (const d of [0, 1, 2, 4, 5, 6]) array[16 * k + d] *= -1;
+  }
+  for (const mesh of pools.all) if (mesh.count) for (const [part, size] of [[mesh.instanceMatrix, 16], [mesh.instanceColor, 3]]) { part.clearUpdateRanges(); part.addUpdateRange(0, size * mesh.count); part.needsUpdate = true; }
+}
+
+function render(plan, view, w, h, dots) {
+  build(plan, view);
+  const { r, wide, low, high, turned } = frame, lens = 2 * tan(VIEW / 2), up = cos(START.tilt), aside = sin(START.tilt), knitting = view.mode === 'knit' && view.fold < 1;
+  // how far the picture reaches above and below the middle of the board
+  const above = max((high - low) * up + r * aside, wide * aside), below = wide * aside + .8, middle = low + (above - below) / 2 / up;
+  const far = 1.04 * max(above + below, 2.06 * wide * h / w) / lens + wide * .5;
+  // While it is knitted the needles stay where the hands hold them, and the knitting hangs down and grows
+  const done = view.mode === 'knit' ? view.done : view.knitted, last = rings.length - 1, now = min(done, last), under = rings[floor(now)], over = rings[min(floor(now) + 1, last)], needles = rings[last].z;
+  cap.position.y = knitting && !view.fold ? needles - under.z - (over.z - under.z) * (now % 1) : 0;
+  camera.aspect = w / h; camera.position.set(0, middle + far * sin(view.tilt), far * cos(view.tilt)); camera.lookAt(0, middle, 0);
+  camera.setViewOffset(w, h, view.x, view.y, w / view.zoom, h / view.zoom);  // a closer look at a part of the picture
+  cap.rotation.y = view.turn; sun.target.position.set(0, middle, 0); sun.position.set(-26, middle + 40, 34); sun.target.updateMatrixWorld();
+  for (const m of shells) reach(m, 0, m.userData.first < turned && !knitting ? Infinity : done);
+  for (const m of ghosts) { m.visible = view.mode !== 'knit' && done < Infinity; if (m.visible) reach(m, done, Infinity); }
+  if (!PLAIN) { WOOL.sheenColor.set(view.look === 'strain' ? '#8a8a8a' : '#e0564a'); gather(view, done); }
+  if (work) {
+    work.visible = view.mode === 'knit' && view.fold === 0 && done <= rings.at(-1).at + 1;
+    if (work.visible) {
+      work.rotation.y = view.turn; work.dye(RED);
+      work.put({ r: under.r, z: needles + .15, a: (done % 1) * 2 * PI * (view.follow ?? 1), left: 1 - done / rings.length, place: { a: .4, r: r + 4.4 }, floor: low, colour: RED });
+    }
+  }
+  renderer.setPixelRatio(dots); renderer.setSize(w, h, false); renderer.render(scene, camera);
+}
+
+function copyTo(canvas) {
+  const from = renderer.domElement; if (canvas.width !== from.width || canvas.height !== from.height) { canvas.width = from.width; canvas.height = from.height; }
+  const g = canvas.getContext('2d'); g.resetTransform(); g.globalCompositeOperation = 'copy'; g.drawImage(from, 0, 0);
+  return canvas;
+}
+export function drawCap(canvas, plan, view, dots) {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+  render(plan, view, w, h, dots);
+  copyTo(canvas);
+}
+// for the PDF: the finished cap, always from the same side
+export function picture(plan) {
+  render(plan, { ...START, mode: 'table', fold: 1, knitted: Infinity, chosen: NOTHING }, 360, 344, 3);
+  const copy = copyTo(document.createElement('canvas'));
+  return { url: copy.toDataURL('image/png'), width: copy.width, height: copy.height };
+}
+
+// The round at a point on the canvas, counted from the cast-on, or NOTHING beside the cap
+export function roundAt(x, y, w, h) {
+  const v = new Vector3(), near = [];
+  for (const { geometry, userData, matrixWorld } of shells) {
+    const { array } = geometry.attributes.position, { index, drawRange } = geometry, wide = array.length / 3 / (index.count / userData.faces + 1), last = drawRange.count === Infinity ? index.count : drawRange.count;
+    for (let i = 0; i < array.length; i += 3) {
+      const ring = i / 3 / wide | 0; if (ring * userData.faces > last + userData.faces) break;
+      const depth = v.fromArray(array, i).applyMatrix4(matrixWorld).distanceTo(camera.position); v.project(camera);
+      const away = hypot((v.x + 1) / 2 * w - x, (1 - v.y) / 2 * h - y); if (away < 14) near.push({ away, depth, at: userData.first + ring });
+    }
+  }
+  // of what lies there, the outside; and on the outside, the closest
+  const front = min(...near.map(p => p.depth)), hit = near.filter(p => p.depth <= front + .4).sort((a, b) => a.away - b.away)[0];
+  return hit ? min(hit.at, rings.at(-1).at) : NOTHING;
+}
+
+// What a round has in it: where in the pattern it is, its stitches, and how far around it is.
+// "knitting" is how far around it would be by itself.
+export function about(plan, at, mode) {
+  const turned = cuffRounds(plan), shape = shapeOf(plan, mode === 'head'), crown = plan.tube ? 0 : max(0, at - firstOfCrown(plan) + 1);
+  const ring = plan.tube && mode === 'knit' ? tubeRings(plan)[0] : shape[min(abs(at - turned), shape.length - 1)];
+  return { stitches: ring.n, around: 2 * PI * ring.r, knitting: ring.n / plan.width, from: at / ROUNDS, cuff: at < turned, crown };
+}
+export const firstOfCrown = plan => cuffRounds(plan) + round((plan.start - plan.cuff) * ROUNDS);
+export const lastRound = plan => plan.tube ? round(plan.start * ROUNDS) : firstOfCrown(plan) + plan.rows.length + 1;

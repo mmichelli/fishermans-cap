@@ -10,7 +10,10 @@ GitHub Pages serves the files as they are, with no build:
 
 - `index.html` the pattern: the words, the calculation and the drawings
 - `style.css` every value and part; `style.html` shows them, read live from the style sheet
-- `sea.js` the ship, the waves and the animals, and `cap.js` the cap, both with three.js
+- `sea.js` the ship, the waves and the animals, with three.js
+- the cap, also with three.js: `fabric.js` works out its shape, `yarn.js` makes the loops, the needles
+  and the ball, `cap.js` puts it together, `twin.js` turns, zooms and knits it, and `painted.js` is the
+  simpler cap for a machine without a graphics card
 - `pdf.js` the PDF
 - `lang.js` picks the language, and `credits.html` says thank you
 
@@ -21,6 +24,23 @@ works them out, round by round. The divers' cap is a tube twice as long as the c
 closed at both ends and pushed into itself, as the Historical Diving Society describes the
 originals. `tube()` works that one out. What only one kind needs has the class `crowned` or
 `sleeve`, and the page shows the right one.
+
+## The cap as a digital twin
+
+Every stitch in the pattern is one loop of yarn, about ten thousand of them, and they come in the order
+they are knitted. It follows the size, the test square and the rounds that are ticked off.
+
+`fabric.js` treats each round as a ring and lets the rings settle where the knitting is strained the
+least, by itself or on a head. It can be run without a page. What it rests on:
+
+- **From the pattern:** the stitches in every round, and how wide a stitch is.
+- **Estimated:** 3.4 rounds to a centimetre, how stretchy rib is (`GIVE`), the shape of the head
+  (`HEAD`), and how many folds the crown bunches up into (`FOLDS` in `cap.js`). Nobody has measured
+  these on a finished cap. Making the stretch three times larger or smaller hardly changes the shape.
+
+It is quick because all loops go to the graphics card in one call, those out of sight are left out, the
+finest detail is only drawn close up, and the picture gets coarser while it moves if the machine needs
+it. Nothing is drawn when the cap is scrolled out of view.
 
 ## The PDF
 

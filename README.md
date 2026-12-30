@@ -6,7 +6,15 @@ height, and the page works out the cast-on, the markers and every round of the c
 Open it at https://mmichelli.github.io/fishermans-cap/. `?lang=sv` or `?lang=en` links straight to
 one language; otherwise it follows what was chosen last, and then the browser.
 
-Everything is in `index.html`; GitHub Pages serves it as it is, with no build.
+GitHub Pages serves the files as they are, with no build. The page is `index.html`, and `pdf.js`
+makes the PDF.
+
+## The PDF
+
+It is made in the browser, for the size, swatch and language chosen. `pdf.js` reads the words and
+drawings off the page and lays them out on A4, so nothing is written twice. The class `screen` marks
+what makes no sense on paper, and `paper` what is only for it. The libraries in `vendor/` (jsPDF and
+svg2pdf.js, both MIT) and the typefaces in `fonts/pdf/` are fetched only when somebody asks for one.
 
 ## The design
 

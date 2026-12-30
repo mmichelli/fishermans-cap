@@ -108,6 +108,21 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 .tip,.choice{position:relative}
 .tip::after,.choice[aria-pressed=true]::after{content:"";position:absolute;inset:var(--joined);border:1.5px dashed var(--thread);border-radius:2px;pointer-events:none}
 
+/* only for the PDF: see pdf.js */
+.paper{display:none!important}
+
+/* the pattern to take along */
+.take{min-height:var(--press);padding:0 var(--group);border:var(--edge) solid var(--ink);border-radius:var(--round);background:none;text-transform:uppercase;letter-spacing:.01em;cursor:pointer;justify-self:start}
+.take:disabled{cursor:progress}
+
+/* printed straight from the browser */
+@page{margin:15mm}
+@media print{
+  :root,.twilight,.midnight,.abyss{color-scheme:light}
+  main>*{--water:none;background:none!important}
+  #life,.take,.more-rounds,[data-lang]{display:none}
+}
+
 /* which language */
 .langs{display:flex;justify-content:flex-end;gap:var(--group)}
 .langs button{min-height:var(--press);padding:0;border:0;background:none;font:var(--note);color:var(--soft);cursor:pointer}
@@ -138,11 +153,9 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 .round input{width:var(--group);height:var(--group);accent-color:var(--ink)}
 .round:has(:checked){color:var(--soft);text-decoration:line-through}
 
-/* the rounds that are done, folded away */
-.past{padding-top:var(--close)}#rows{padding-top:var(--apart)}
-.past summary{min-height:var(--press);align-items:center;font:var(--note);color:var(--soft);cursor:pointer}
-.past summary span{text-decoration:underline;text-underline-offset:3px}
-.past[open] .rounds{padding-bottom:var(--apart)}
+/* folded away, except the next few */
+@media screen{.rounds:not(.open) .round:not(.next){display:none}}
+.more-rounds{min-height:var(--press);padding:0;border:0;background:none;font:var(--note);color:var(--soft);text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* a fault and what to do */
 .faults>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-top:var(--hair) solid var(--line);padding-top:var(--apart)}
@@ -185,6 +198,7 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
       <div class="figure i2"><b data-o="startcm"></b><span><span lang="sv">rak resår före toppen</span><span lang="en">straight rib before the crown</span></span></div>
       <div class="figure i2"><b data-o="cuffcm"></b><span><span lang="sv">uppvik</span><span lang="en">cuff</span></span></div>
     </div>
+    <button class="take" data-pdf></button>
   </div>
   <div class="half hat"><canvas id="hat" role="img"></canvas><p class="note"><span lang="sv">Dra för att vrida</span><span lang="en">Drag to turn</span></p></div>
 </div></section>
@@ -209,9 +223,11 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
     <div lang="en"><p>Cast on 40 stitches with the yarn held double on 3&nbsp;mm needles, and work knit 1, purl 1 until the swatch is 10&nbsp;cm long. Wash it by hand in cool water and dry it flat. Waiting is dull, but the wool changes in the wash, and the swatch is what decides whether the cap fits.</p><p><b>Don't stretch it</b> when you measure. Count the knit stitches across 10&nbsp;cm and double that. You can hardly see the purls, but there are just as many of them.</p></div>
   </div>
   <div class="half drawing" id="swatch"></div>
-  <h3 class="full"><span lang="sv">Hur många fick du? Tryck på den rutan, så räknar sidan om allt åt dig.</span><span lang="en">How many did you get? Tap that box, and the page works everything out again for you.</span></h3>
+  <h3 class="full screen"><span lang="sv">Hur många fick du? Tryck på den rutan, så räknar sidan om allt åt dig.</span><span lang="en">How many did you get? Tap that box, and the page works everything out again for you.</span></h3>
   <button class="choice third" data-b="0"></button><button class="choice third" data-b="1"></button><button class="choice third" data-b="2"></button>
   <p class="wide"><span lang="sv">Får du färre än 26 behöver du tunnare stickor, och får du fler än 33 behöver du grövre. Sedan är det tyvärr dags för en ny lapp.</span><span lang="en">If you get fewer than 26 you need thinner needles, and with more than 33 you need thicker ones. Then, sorry, it's time for another swatch.</span></p>
+  <button class="take full" data-pdf></button>
+  <p class="wide paper" id="paper"></p>
 </div></section>
 
 <section class="band sheet"><div class="grid">
@@ -253,13 +269,13 @@ html[lang=sv] main [lang=sv],html[lang=en] main [lang=en]{display:revert}
 <section class="band sea midnight"><div class="grid">
   <h2 class="full numbered"><span class="tag">5</span><span><span lang="sv">Toppen, varv för varv</span><span lang="en">The crown, round by round</span></span></h2>
   <div class="wide flow">
-    <div lang="sv"><p>Börja med varv 1 och bocka av varje varv när det är klart. Då fälls det undan, så att nästa varv alltid ligger först. Sidan kommer ihåg var du är tills du kommer tillbaka.</p><p><b>Rakt</b> betyder att du stickar rätt på de räta och avigt på de aviga hela varvet. <b>Minska</b> är samma sak, men med minskningen från steg 4 vid varje markör.</p><p>Siffran till höger är hur många maskor du ska ha när varvet är slut. När det blir trångt på rundstickan byter du till strumpstickor.</p></div>
-    <div lang="en"><p>Start with round 1 and tick off each round when it's done. It folds away, so the next round is always first. The page remembers where you are until you come back.</p><p><b>Plain</b> means knit the knits and purl the purls, all the way round. <b>Decrease</b> is the same, but with the decrease from step 4 at every marker.</p><p>The number on the right is how many stitches you should have when the round is finished. When the circular needle gets too tight, switch to the double-pointed ones.</p></div>
+    <div lang="sv"><p>Börja med varv 1 och bocka av varje varv när det är klart.<span class="screen"> Då fälls det undan, så att nästa varv alltid ligger först. Sidan kommer ihåg var du är tills du kommer tillbaka.</span></p><p><b>Rakt</b> betyder att du stickar rätt på de räta och avigt på de aviga hela varvet. <b>Minska</b> är samma sak, men med minskningen från steg 4 vid varje markör.</p><p>Siffran till höger är hur många maskor du ska ha när varvet är slut. När det blir trångt på rundstickan byter du till strumpstickor.</p></div>
+    <div lang="en"><p>Start with round 1 and tick off each round when it's done.<span class="screen"> It folds away, so the next round is always first. The page remembers where you are until you come back.</span></p><p><b>Plain</b> means knit the knits and purl the purls, all the way round. <b>Decrease</b> is the same, but with the decrease from step 4 at every marker.</p><p>The number on the right is how many stitches you should have when the round is finished. When the circular needle gets too tight, switch to the double-pointed ones.</p></div>
   </div>
-  <h3 id="prog" class="full" aria-live="polite"></h3>
+  <h3 id="prog" class="full screen" aria-live="polite"></h3>
 </div>
-<details class="past" id="past"><summary class="grid"><span class="full" id="pastword"></span></summary><div class="grid rounds" id="pastrows"></div></details>
-<div class="grid rounds" id="rows"></div></section>
+<div class="grid rounds" id="rows" style="padding-block:var(--apart)"></div>
+<div class="grid"><button class="more-rounds full" id="unfold" aria-controls="rows"></button></div></section>
 
 <section class="band sheet"><div class="grid">
   <h2 class="full numbered"><span class="tag">6</span><span><span lang="sv">Avsluta</span><span lang="en">Finish</span></span></h2>
@@ -342,7 +358,10 @@ const WORDS={
     start:'varvets början',stitch:'maska ',stitches:n=>`${n} maskor`,between:'från en till nästa',
     fresh:'ny rät',slipped:'lyfta',behind:['1 och 3 ligger','bakom'],
     round:'varv ',dec:'Minska',plain:'Rakt',knit:'rät',purl:'avig',marked:'markerad maska',
-    prog:(n,t)=>`${n} av ${t} varv klara`,showPast:n=>n===1?'Visa varvet som är klart':`Visa de ${n} varven som är klara`,hidePast:'Fäll undan de färdiga varven',all:'Alla varv är klara. Vidare till steg 6.',
+    prog:(n,t)=>`${n} av ${t} varv klara`,sizes:(c,h)=>`Omkrets ${c} cm, höjd ${h} cm`,figures:['maskor att lägga upp','rak resår före toppen','uppvik'],
+    pdf:'Ladda ner som PDF',making:'Gör din PDF',failed:'Det gick inte. Prova igen',file:'rod-fiskarmossa',
+    paper:t=>`Siffrorna i den här PDF:en gäller om du får ${t} maskor på 10 cm. Får du något annat hämtar du en ny på sidan, så räknas allt om.`,
+    unfold:n=>`Visa alla ${n} varv`,foldUp:'Fäll undan varven',all:'Alla varv är klara. Vidare till steg 6.',
     less:{c:'Minska omkretsen',h:'Minska höjden'},more:{c:'Öka omkretsen',h:'Öka höjden'},
     hat:'Mössan sedd snett uppifrån med fyra raka minskningslinjer',diver:'Dykarhjälm av koppar bredvid en röd stickad mössa'
   },
@@ -360,7 +379,10 @@ const WORDS={
     start:'start of round',stitch:'stitch ',stitches:n=>`${n} stitches`,between:'from one to the next',
     fresh:'new knit',slipped:'slipped',behind:['1 and 3 sit','behind'],
     round:'round ',dec:'Decrease',plain:'Plain',knit:'knit',purl:'purl',marked:'marked stitch',
-    prog:(n,t)=>`${n} of ${t} rounds done`,showPast:n=>n===1?'Show the round you have done':`Show the ${n} rounds you have done`,hidePast:'Fold the finished rounds away',all:'All the rounds are done. On to step 6.',
+    prog:(n,t)=>`${n} of ${t} rounds done`,sizes:(c,h)=>`Head size ${c} cm, height ${h} cm`,figures:['stitches to cast on','straight rib before the crown','cuff'],
+    pdf:'Download as PDF',making:'Making your PDF',failed:'That didn\'t work. Try again',file:'red-fishermans-cap',
+    paper:t=>`The numbers in this PDF are for ${t} stitches across 10 cm. If you get something else, fetch a new one from the page and it's all worked out again.`,
+    unfold:n=>`Show all ${n} rounds`,foldUp:'Fold the rounds away',all:'All the rounds are done. On to step 6.',
     less:{c:'Smaller head size',h:'Lower height'},more:{c:'Larger head size',h:'Greater height'},
     hat:'The cap seen from above at an angle, with four straight decrease lines',diver:'Copper diving helmet beside a red knitted cap'
   }
@@ -386,7 +408,7 @@ function render(){
   $('msg').style.fontWeight=bad||!R.ok?700:400;
   const v={N:R.N,startcm:R.start+' cm',cuffcm:R.cuff+' cm',crowncm:Math.round(R.crown)+' cm',hcm:show(R.H)+' cm',yarn:`${R.y0}–${R.y1} g`,marks:R.marks.slice(0,3).join(', ')+W.and+R.marks[3]};
   all('[data-o]').forEach(e=>e.textContent=v[e.dataset.o]);
-  $('lead').textContent=W.lead[s.t];$('skein').textContent=W.skein[R.y1>100?1:0];
+  $('lead').textContent=W.lead[s.t];$('paper').textContent=W.paper(BANDS[s.b].t);$('skein').textContent=W.skein[R.y1>100?1:0];
   all('[data-t]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.t===s.t));
   all('[data-b]').forEach(e=>{const i=+e.dataset.b;e.setAttribute('aria-pressed',i===s.b);e.innerHTML=`<small>${W.counted(BANDS[i].t)}</small>${W.castOn(plan(R.C,R.H,i,s.t).N)}`});
   fold(v.hcm);ring();chart();rows();draw();
@@ -449,24 +471,27 @@ function chart(){
 }
 function done(){return s.done[R.size]||[]}
 function rows(){
-  $('pastrows').replaceChildren();
   $('rows').innerHTML=R.rows.map((x,i)=>`<label class="round third${x.dec?' dec':''}"><input type="checkbox" id="v${i}" data-i="${i}" ${done().includes(i)?'checked':''}><span>${i+1}</span><span>${x.dec?W.dec:W.plain}</span><span>${x.n}</span></label>`).join('');
   sort();
 }
-// what is done goes into the fold, so that the next round is always first
+// only the next three rounds show, until somebody asks for all of them
 function sort(){
-  const cards=R.rows.map((_,i)=>$('v'+i).parentElement),past=cards.filter((_,i)=>done().includes(i));
-  $('pastrows').replaceChildren(...past);$('rows').replaceChildren(...cards.filter(c=>!past.includes(c)));
-  $('past').hidden=!past.length;if(!past.length)$('past').open=false;
-  $('prog').textContent=past.length===cards.length?W.all:W.prog(past.length,cards.length);
+  const ticked=done(),left=R.rows.map((_,i)=>i).filter(i=>!ticked.includes(i)),next=left.slice(0,3);
+  R.rows.forEach((_,i)=>$('v'+i).parentElement.classList.toggle('next',next.includes(i)));
+  $('prog').hidden=!ticked.length;
+  $('prog').textContent=left.length?W.prog(ticked.length,R.rows.length):W.all;
   nameFold();
 }
-function nameFold(){$('pastword').textContent=$('past').open?W.hidePast:W.showPast(done().length)}
+function nameFold(){
+  const open=$('rows').classList.contains('open');
+  $('unfold').textContent=open?W.foldUp:W.unfold(R.rows.length);$('unfold').setAttribute('aria-expanded',open);
+}
+function unfold(){$('rows').classList.toggle('open');nameFold()}
 function tick(e){
   const i=+e.target.dataset.i,on=e.target.checked;
   s.done[R.size]=on?[...done(),i]:done().filter(x=>x!==i);save();sort();
-  const next=on?$('rows').querySelector('input'):e.target;
-  (next||$('past').querySelector('summary')).focus({preventScroll:true});
+  if($('rows').classList.contains('open'))return;
+  ($('rows').querySelector('.next input')||$('unfold')).focus({preventScroll:true});  // the one just ticked is gone
 }
 function draw(){
   if(!R)return;const c=$('hat'),w=c.clientWidth,Q=c.clientHeight,dp=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=w*dp;c.height=Q*dp;g.scale(dp,dp);
@@ -492,14 +517,30 @@ function draw(){
   g.beginPath();for(let a=-1.57;a<=1.58;a+=.08)g.lineTo(...P(cr,R.cuff,a));g.strokeStyle=SHADE;g.lineWidth=3;g.stroke();
 }
 
+// the cap as it looks by day, for the PDF
+function photo(){
+  const c=$('hat');c.style.colorScheme='light';draw();const picture={url:c.toDataURL('image/png'),width:c.width,height:c.height};
+  c.style.colorScheme='';draw();return picture;
+}
+function pdfButtons(word,busy){all('[data-pdf]').forEach(b=>{b.textContent=word;b.disabled=busy})}
+async function download(){
+  pdfButtons(W.making,true);
+  try{
+    const{default:makePdf}=await import('./pdf.js');
+    await makePdf({plan:R,sizes:{c:show(R.C),h:show(R.H)},words:W,lang:document.documentElement.lang,hat:photo()});
+    pdfButtons(W.pdf,false);
+  }catch(e){console.error(e);pdfButtons(W.failed,false)}
+}
+
 function speak(lang){
   W=WORDS[lang];document.documentElement.lang=lang;document.title=W.title;
   all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   all('[data-f]').forEach(b=>b.setAttribute('aria-label',(+b.dataset.d<0?W.less:W.more)[b.dataset.f]));
   $('hat').setAttribute('aria-label',W.hat);$('diver').setAttribute('aria-label',W.diver);
   ['c','h'].forEach(k=>{s[k]=String(s[k]).replace(/[.,]/,W.comma);$(k).value=s[k]});
-  swatch();steps();render();
+  pdfButtons(W.pdf,false);swatch();steps();render();
 }
+all('[data-pdf]').forEach(b=>b.onclick=download);
 all('[data-lang]').forEach(b=>b.onclick=()=>{
   const l=b.dataset.lang;try{localStorage.setItem('fiskarmossa-lang',l)}catch(e){}
   const u=new URL(location);u.searchParams.set('lang',l);history.replaceState(null,'',u);speak(l);
@@ -509,7 +550,7 @@ const set=(k,v)=>{s[k]=v;render()};
 all('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f,v=num(s[k]),n=show((isNaN(v)?num(START[k]):v)+ +b.dataset.d);$(k).value=n;set(k,n)});
 all('[data-t]').forEach(e=>e.onclick=()=>{const n=+e.dataset.t;if(n===s.t)return;s.t=n;const C=num(s.c);if(okC(C)){s.h=String(Math.round(C*STYLES[n].h));$('h').value=s.h}render()});
 all('[data-b]').forEach(e=>e.onclick=()=>set('b',+e.dataset.b));
-$('rows').onchange=$('pastrows').onchange=tick;$('past').ontoggle=nameFold;
+$('rows').onchange=tick;$('unfold').onclick=unfold;
 let px=null;const hat=$('hat');
 hat.onpointerdown=e=>{px=e.clientX;hat.setPointerCapture(e.pointerId)};
 hat.onpointermove=e=>{if(px!==null){rot+=(e.clientX-px)/110;px=e.clientX;draw()}};
